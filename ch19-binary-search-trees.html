@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 19: Binary Search Trees — Python, Step by Step</title>
+<meta name="description" content="Tree terms, a TreeNode class, inserting and searching in a binary search tree, inorder and other traversals, height, smallest and largest keys, and a walkthrough.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch19">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 19
+    </nav>
+
+    <p class="chapter-kicker">Chapter 19</p>
+    <h1>Binary Search Trees</h1>
+    <p class="chapter-lede">A binary search tree stores keys so that every search follows one path from the root to a leaf. This chapter builds the tree from a small node class, then searches it, walks it in three orders, and measures it.</p>
+
+    <div class="meta-row">
+      <span><strong>4</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Name the parts of a tree: root, leaf, parent, child, subtree and height.</li>
+        <li>State the ordering rule of a binary search tree, and keep it during an insert.</li>
+        <li>Search for a key by following one path of comparisons.</li>
+        <li>Visit every node in inorder, preorder and postorder.</li>
+        <li>Find the height, the smallest key and the largest key of a tree.</li>
+      </ul>
+    </section>
+
+    <section id="s19-1">
+      <h2 id="tree-terms"><span class="secnum">19.1</span>Tree terms and a TreeNode</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A tree is a set of nodes joined by edges. One node is the <strong>root</strong>. Every other node has exactly one <strong>parent</strong>. A node with no children is a <strong>leaf</strong>. In a binary tree, each node has at most two children, called left and right.</p>
+      </div>
+
+      <p>Lists store values in a line. A tree stores them in levels. The shape of the tree carries information: it tells the program where to look next. Figure 19.1 shows a small binary tree with seven nodes.</p>
+
+      <figure>
+        <div class="frame">
+<pre>          50
+        /    \
+      30      70
+     /  \    /  \
+   20    40 60   80</pre>
+        </div>
+        <figcaption><b>Figure 19.1</b> A binary tree. 50 is the root. 20, 40, 60 and 80 are leaves. The left subtree of 50 holds 30, 20 and 40. The height is 2.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 19.1 Tree terms, using the tree in Figure 19.1</caption>
+          <thead><tr><th>Term</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Root</td><td>The top node, with no parent</td><td class="num">50</td></tr>
+            <tr><td>Leaf</td><td>A node with no children</td><td class="num">20, 40, 60, 80</td></tr>
+            <tr><td>Parent</td><td>The node directly above another node</td><td class="num">30 is the parent of 20</td></tr>
+            <tr><td>Child</td><td>A node directly below another node</td><td class="num">70 is a child of 50</td></tr>
+            <tr><td>Subtree</td><td>A node and all its descendants</td><td class="num">30, 20, 40</td></tr>
+            <tr><td>Height</td><td>The number of edges on the longest path down to a leaf</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A node needs three things: a key, a link to the left child and a link to the right child. A missing child is <code>None</code>. That is the whole class.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">tree_terms.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+# Build a small tree by hand
+root = TreeNode(50)
+root.left = TreeNode(30)
+root.right = TreeNode(70)
+root.left.left = TreeNode(20)
+root.left.right = TreeNode(40)
+
+print("Root:", root.key)
+print("Left child:", root.left.key)
+print("Right child:", root.right.key)
+print("Left-left (a leaf):", root.left.left.key)
+print("Right child of 20:", root.right.left)
+print("Is 40 a leaf?", root.left.right.left is None and root.left.right.right is None)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The line <code>print("Right child of 20:", root.right.left)</code> prints <code>None</code>. That is not an error: it says the node has no left child. Code that walks the tree must test for <code>None</code> before it reads <code>.key</code>.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>This book counts height in edges: a leaf has height 0, and an empty tree has height −1. Some books count nodes instead, so a leaf has height 1. Both are common. Pick one and stay with it, or your formulas will be off by one.</p>
+      </div>
+    </section>
+
+    <section id="s19-2">
+      <h2 id="insert-search"><span class="secnum">19.2</span>Insert and search</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>In a binary search tree, every key in the left subtree is smaller than the node's key, and every key in the right subtree is larger. This rule holds at every node, not only at the root.</p>
+      </div>
+
+      <p>The rule turns a search into a series of choices. Compare the key with the current node. If it is smaller, go left. If it is larger, go right. If it is equal, the key is found. Each comparison throws away one whole subtree.</p>
+
+      <p>Insert uses the same comparisons. Walk down until a child link is <code>None</code>, then put the new node there. The recursive version is short because the recursive call returns the new subtree root.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">bst_insert_search.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def search(root, key):
+    if root is None:
+        return False
+    if key == root.key:
+        return True
+    if key &lt; root.key:
+        return search(root.left, key)
+    return search(root.right, key)
+
+root = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, key)
+
+print("Root:", root.key)
+print("Search 40:", search(root, 40))
+print("Search 45:", search(root, 45))
+print("Search 80:", search(root, 80))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Search for 40 takes three comparisons: 50, then 30, then 40. Search for 45 takes three comparisons and then reaches <code>None</code>, so the answer is <code>False</code>. The tree has seven keys, but no search compares more than three of them.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>The insert above ignores a duplicate key, because neither <code>key &lt; root.key</code> nor <code>key &gt; root.key</code> is true. If your program must count duplicates, store a count in the node or allow a fixed side for equal keys. Decide, and write it down.</p>
+      </div>
+
+      <p>The cost of a search is the height of the tree, not the number of keys. A balanced tree of a million keys has a height near 20, so a search needs about 20 comparisons. A badly shaped tree can have height near a million, and then a search is as slow as a linear search. Chapter 20 fixes that shape.</p>
+    </section>
+
+    <section id="s19-3">
+      <h2 id="traversals"><span class="secnum">19.3</span>Traversals</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A traversal visits every node once. The three depth-first orders differ only in when the node itself is visited: before the children (preorder), between them (inorder), or after them (postorder).</p>
+      </div>
+
+      <p>Each traversal is a recursive function with the same shape. Move the line that records the key, and the order changes.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">traversals.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def inorder(node, out):
+    if node is not None:
+        inorder(node.left, out)
+        out.append(node.key)
+        inorder(node.right, out)
+
+def preorder(node, out):
+    if node is not None:
+        out.append(node.key)
+        preorder(node.left, out)
+        preorder(node.right, out)
+
+def postorder(node, out):
+    if node is not None:
+        postorder(node.left, out)
+        postorder(node.right, out)
+        out.append(node.key)
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+
+inorder_list = []
+preorder_list = []
+postorder_list = []
+inorder(tree, inorder_list)
+preorder(tree, preorder_list)
+postorder(tree, postorder_list)
+
+print("Inorder:  ", inorder_list)
+print("Preorder: ", preorder_list)
+print("Postorder:", postorder_list)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 19.2 The three orders on the tree in Figure 19.1</caption>
+          <thead><tr><th>Order</th><th>Rule</th><th>Result</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td>Inorder</td><td>Left, node, right</td><td class="num">20 30 40 50 60 70 80</td><td>Sorted output</td></tr>
+            <tr><td>Preorder</td><td>Node, left, right</td><td class="num">50 30 20 40 70 60 80</td><td>Copying the tree shape</td></tr>
+            <tr><td>Postorder</td><td>Left, right, node</td><td class="num">20 40 30 60 80 70 50</td><td>Freeing nodes, evaluating expressions</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Inorder output is always sorted, because the left subtree holds smaller keys and the right subtree holds larger ones. That property is the reason a binary search tree is useful: it keeps data in order while it supports fast search.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>All three traversals visit each node once, so each costs time proportional to the number of nodes. The recursion uses stack space proportional to the height. A tall, thin tree can therefore exhaust the recursion limit, which Python sets to about 1000 calls by default.</p>
+      </div>
+    </section>
+
+    <section id="s19-4">
+      <h2 id="tree-stats"><span class="secnum">19.4</span>Height, smallest and largest keys</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>The smallest key is the leftmost node. The largest key is the rightmost node. Both are found with a loop, not a full traversal.</p>
+      </div>
+
+      <p>Height measures the longest path. A leaf has height 0, so an empty child returns −1 and the parent adds 1. The same recursion counts nodes and leaves.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">tree_stats.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+def count_nodes(node):
+    if node is None:
+        return 0
+    return 1 + count_nodes(node.left) + count_nodes(node.right)
+
+def count_leaves(node):
+    if node is None:
+        return 0
+    if node.left is None and node.right is None:
+        return 1
+    return count_leaves(node.left) + count_leaves(node.right)
+
+def smallest(node):
+    while node.left is not None:
+        node = node.left
+    return node.key
+
+def largest(node):
+    while node.right is not None:
+        node = node.right
+    return node.key
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+
+print("Height:", height(tree))
+print("Nodes:", count_nodes(tree))
+print("Leaves:", count_leaves(tree))
+print("Smallest:", smallest(tree))
+print("Largest:", largest(tree))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The tree has 7 nodes, 4 leaves and height 2. The smallest key is 20, found by going left twice. The largest is 80, found by going right twice. Each of those loops takes time proportional to the height.</p>
+
+      <h3 id="deletion">Deleting a key</h3>
+      <p>Deletion has three cases. The first two are easy, and the third keeps the ordering rule:</p>
+      <ul>
+        <li>The node is a leaf: remove it by setting the parent's link to <code>None</code>.</li>
+        <li>The node has one child: link the parent to that child.</li>
+        <li>The node has two children: copy the smallest key from its right subtree into the node, then delete that key from the right subtree. The copied key is larger than everything on the left and smaller than everything else on the right, so the rule still holds.</li>
+      </ul>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Deleting the root is the same three cases, but the caller must receive the new root. A delete function that returns the new subtree root, like <code>insert</code>, avoids a special case at the top.</p>
+      </div>
+    </section>
+
+    <section id="s19-5">
+      <h2 id="walkthrough19"><span class="secnum">19.5</span>Walkthrough: build and search a BST</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Write down the path of each insert. The path shows where the new key belongs, and it proves the ordering rule still holds.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Insert seven keys, then search for 60 and 65</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Start with an empty tree. Insert 50, 30, 70, 20, 40, 60 and 80 in that order. Then search for 60 and for 65. Report the path of each operation.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the rule</span>
+              <p>At each node, a smaller key goes left and a larger key goes right. The first key becomes the root, because the tree is empty.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Trace the inserts</span>
+              <p>Each row is one insert. The path lists the nodes compared before the new key finds an empty place.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 19.3 Insertion paths for the seven keys</caption>
+                  <thead><tr><th>Key</th><th>Path of comparisons</th><th>Where it lands</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">50</td><td>empty tree</td><td>root</td></tr>
+                    <tr><td class="num">30</td><td class="num">50</td><td>left of 50</td></tr>
+                    <tr><td class="num">70</td><td class="num">50</td><td>right of 50</td></tr>
+                    <tr><td class="num">20</td><td class="num">50, 30</td><td>left of 30</td></tr>
+                    <tr><td class="num">40</td><td class="num">50, 30</td><td>right of 30</td></tr>
+                    <tr><td class="num">60</td><td class="num">50, 70</td><td>left of 70</td></tr>
+                    <tr><td class="num">80</td><td class="num">50, 70</td><td>right of 70</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the searches</span>
+              <p>Search 60: compare with 50 (go right), then 70 (go left), then 60. Found in three comparisons. Search 65: compare with 50, then 70, then 60, then go right to <code>None</code>. Not found, in four comparisons.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the program</span>
+              <p>Keep the insert loop and add a helper that records the path. The helper returns the path and a true-or-false answer, so the caller can print both.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Check the shape</span>
+              <p>The finished tree is the one in Figure 19.1. Its height is 2, and the inorder walk must print the keys in sorted order. Both checks confirm that the inserts were correct.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">bst_walkthrough.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert_with_path(root, key):
+    if root is None:
+        return TreeNode(key), ["(empty tree)"]
+    node = root
+    path = []
+    while True:
+        path.append(node.key)
+        if key &lt; node.key:
+            if node.left is None:
+                node.left = TreeNode(key)
+                break
+            node = node.left
+        elif key &gt; node.key:
+            if node.right is None:
+                node.right = TreeNode(key)
+                break
+            node = node.right
+        else:
+            break
+    return root, path
+
+def search_path(root, key):
+    path = []
+    node = root
+    while node is not None:
+        path.append(node.key)
+        if key == node.key:
+            return path, True
+        if key &lt; node.key:
+            node = node.left
+        else:
+            node = node.right
+    return path, False
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree, path = insert_with_path(tree, key)
+    print(f"insert {key:&gt;2}: path {path}")
+
+for key in (60, 65):
+    path, found = search_path(tree, key)
+    print(f"search {key}: path {path}, found {found}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The printed paths match Table 19.3. Change the insert order to 20, 30, 40, 50, 60, 70, 80 and run it again: the tree becomes a chain, the height becomes 6, and each search needs up to seven comparisons. The keys are the same; the shape is not.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s19-6">
+      <h2 id="check-points19"><span class="secnum">19.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 19.1</span><span>In the tree of Figure 19.1, where does the key 45 go?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Compare with 50: smaller, go left. Compare with 30: larger, go right. Compare with 40: larger, and 40 has no right child, so 45 becomes the right child of 40.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 19.2</span><span>What does an inorder traversal of a binary search tree produce?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The keys in increasing order. The left subtree is visited first, then the node, then the right subtree, and the ordering rule puts smaller keys on the left.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 19.3</span><span>What is the height of a tree with one node? What is the height of an empty tree?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A single node has height 0. An empty tree has height −1 in this book's convention, so that a leaf's parent computes 1 + max(−1, −1) = 0.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 19.4</span><span>Why does a search cost time proportional to the height, not to the number of keys?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Each comparison moves down one level and discards one subtree. Only one node per level is compared, so the work is the length of the path, which is at most the height plus one.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 19.5</span><span>What happens when <code>insert</code> receives a key that is already in the tree?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Nothing changes. The key is neither smaller nor larger than the matching node, so both branches are skipped and the function returns the tree unchanged. Duplicate keys are ignored.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s19-7">
+      <h2 id="exercises19"><span class="secnum">19.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">19.1</span>
+          <h3>Count the leaves</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>count_leaves(node)</code> that returns the number of leaves in a tree. Test it on the sample tree, on a single node and on an empty tree.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def count_leaves(node):
+    if node is None:
+        return 0
+    if node.left is None and node.right is None:
+        return 1
+    return count_leaves(node.left) + count_leaves(node.right)
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+
+print("Leaves:", count_leaves(tree))
+print("Leaves of one node:", count_leaves(TreeNode(5)))
+print("Leaves of empty tree:", count_leaves(None))</code></pre>
+          <p class="why">The empty tree has no leaves, so it returns 0. A node with no children is a leaf, so it returns 1. Every other node adds the leaves of its two subtrees. The three cases cover every tree.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">19.2</span>
+          <h3>Height of a tree</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>height(node)</code> using the convention in this chapter: a leaf has height 0 and an empty tree has height −1. Print the height of the sample tree, of one node and of an empty tree.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+
+print("Height:", height(tree))
+print("Height of one node:", height(TreeNode(5)))
+print("Height of empty tree:", height(None))</code></pre>
+          <p class="why">The height of a node is one more than the taller of its two subtrees. The base case returns −1 so that a leaf computes 1 + max(−1, −1) = 0. The answers are 2, 0 and −1.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">19.3</span>
+          <h3>Sum the keys in a range</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>range_sum(node, low, high)</code> that returns the sum of all keys from <code>low</code> to <code>high</code>, including both ends. Use the ordering rule to skip subtrees that cannot contain keys in the range.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def range_sum(node, low, high):
+    if node is None:
+        return 0
+    if node.key &lt; low:
+        return range_sum(node.right, low, high)
+    if node.key &gt; high:
+        return range_sum(node.left, low, high)
+    return node.key + range_sum(node.left, low, high) + range_sum(node.right, low, high)
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+
+print("Range 30 to 60:", range_sum(tree, 30, 60))
+print("Range 0 to 100:", range_sum(tree, 0, 100))
+print("Range 41 to 49:", range_sum(tree, 41, 49))</code></pre>
+          <p class="why">If a key is below the range, no key in its left subtree can be in the range, so only the right side is visited. The same idea works in the other direction. The answers are 180, 350 and 0.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">19.4</span>
+          <h3>Check whether a tree is a valid BST</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write <code>is_bst(node, low, high)</code> that returns <code>True</code> only when every key is inside the allowed range for its position. Test a correct tree and a broken one.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class TreeNode:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return TreeNode(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    elif key &gt; root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def is_bst(node, low=float("-inf"), high=float("inf")):
+    if node is None:
+        return True
+    if not (low &lt; node.key &lt; high):
+        return False
+    return is_bst(node.left, low, node.key) and is_bst(node.right, node.key, high)
+
+tree = None
+for key in [50, 30, 70, 20, 40, 60, 80]:
+    tree = insert(tree, key)
+print("Built tree is a BST:", is_bst(tree))
+
+bad = TreeNode(50)
+bad.left = TreeNode(30)
+bad.right = TreeNode(70)
+bad.left.right = TreeNode(60)   # 60 is in the left subtree of 50: wrong
+print("Broken tree is a BST:", is_bst(bad))</code></pre>
+          <p class="why">Checking only each parent against its children is not enough: 60 is larger than its parent 30, but it sits in the left subtree of 50, where every key must be smaller than 50. Passing a shrinking range down the tree catches that error. The answers are <code>True</code> and <code>False</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="s19-8">
+      <h2 id="chapter-summary19"><span class="secnum">19.8</span>Chapter summary</h2>
+      <ul>
+        <li>A binary search tree keeps smaller keys on the left and larger keys on the right, at every node.</li>
+        <li>Insert and search follow one path of comparisons, so both cost time proportional to the height.</li>
+        <li>Inorder gives sorted keys; preorder gives the shape; postorder visits children before the parent.</li>
+        <li>The smallest key is the leftmost node and the largest is the rightmost node.</li>
+        <li>Deletion has three cases. The two-child case copies the smallest key from the right subtree.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 19</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

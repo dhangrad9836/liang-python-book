@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python, Step by Step — An Introduction to Programming</title>
+<meta name="description" content="A complete introductory Python course: key points, live examples, step-by-step walkthroughs, check points and programming exercises with solutions.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="hero-kicker">A complete introductory course</p>
+        <h1>Learn to program,<br><em>one step at a time.</em></h1>
+        <p class="hero-lede">A web textbook that teaches computer science with Python, from your first program to graphs and shortest paths. Key points explain the idea. Live examples run in your browser. Walkthroughs show how a program is designed, line by line.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="ch01-introduction.html">Start with Chapter 1</a>
+          <a class="btn" href="#toc">See the contents</a>
+        </div>
+        <div class="hero-proof">
+          <span>23 chapters</span>
+          <span>126 runnable examples</span>
+          <span>98 exercises with solutions</span>
+          <span>No setup needed</span>
+        </div>
+      </div>
+      <div class="cover-wrap">
+        <div class="cover" aria-hidden="true">
+          <div class="cv-series">Computer Science Series</div>
+          <h2>Python,<br>Step by Step</h2>
+          <p class="cv-sub">An Introduction to Programming<br>with examples, walkthroughs<br>and exercises</p>
+          <div class="cv-rule"></div>
+          <div class="cv-author">Web edition<br>in the teaching style of<br>Y. Daniel Liang</div>
+          <div class="cv-badge">23 chapters</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <p class="eyebrow">How this book teaches</p>
+      <h2>Read the idea, run the code, then solve a problem.</h2>
+      <p>Every chapter follows the same pattern. You always know what you are learning and why it matters.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="glyph">◆</div>
+        <h3>Key points</h3>
+        <p>Each section opens with the one idea to remember, then explains it with small, complete programs.</p>
+      </div>
+      <div class="feature">
+        <div class="glyph">▶</div>
+        <h3>Live examples</h3>
+        <p>Press Run on any example. Python starts inside the page, so you see the real output in a second.</p>
+      </div>
+      <div class="feature">
+        <div class="glyph">→</div>
+        <h3>Walkthroughs</h3>
+        <p>A problem is solved in numbered steps: understand it, design it, write it, trace it, test it.</p>
+      </div>
+      <div class="feature">
+        <div class="glyph">✓</div>
+        <h3>Check points and exercises</h3>
+        <p>Short questions check your reading. Programming exercises give you practice, with a full solution you can open.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" id="toc">
+    <div class="section-head">
+      <p class="eyebrow">Table of contents</p>
+      <h2>Twenty-three chapters, from a first program to graphs.</h2>
+      <p>Read them in order. Each chapter builds on the one before it.</p>
+    </div>
+    <div class="toc-progress">
+      <span><strong data-progress-count>0 of 23</strong> chapters complete</span>
+      <span class="bar"><span data-progress-bar></span></span>
+      <span data-progress-pct>0% complete</span>
+    </div>
+    <ul class="chapter-list" data-chapter-list></ul>
+  </section>
+
+  <section class="home-section">
+    <div class="section-head">
+      <p class="eyebrow">Before you begin</p>
+      <h2>You do not need to install anything.</h2>
+      <p>The examples run in this page through a Python interpreter compiled to JavaScript. If a program needs input, type one value per line in the Input box, then press Run.</p>
+    </div>
+    <div class="demo-grid">
+      <div class="demo-copy">
+        <p>Read this program first. Decide what it prints. Then press <strong>Run</strong> and compare.</p>
+        <ul>
+          <li><code>range(1, 101)</code> gives the numbers 1 to 100. The stop value is not included.</li>
+          <li><code>total += number</code> adds <code>number</code> to <code>total</code>.</li>
+          <li>The indented line repeats for each number. The last line runs once.</li>
+        </ul>
+        <p class="small muted">This is the for loop from Chapter 5. You will build it yourself there.</p>
+      </div>
+      <div class="demo-panel">
+        <div class="example" data-runnable>
+          <div class="example-bar">
+            <span class="title">sum_to_100.py</span>
+            <span class="tag">Live example</span>
+            <span class="actions">
+              <button class="run" type="button">▶ Run</button>
+              <button class="reset" type="button">Reset</button>
+              <button data-copy type="button">Copy</button>
+            </span>
+          </div>
+<pre><code>total = 0
+for number in range(1, 101):
+    total += number
+
+print("The sum of 1 to 100 is", total)</code></pre>
+          <div class="output">
+            <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+            <pre></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>
+      <p><strong>Python, Step by Step</strong> — a web textbook. Written for learners who want a careful, example-first introduction to computer science.</p>
+      <p>This is an independent educational project. It is not affiliated with, or endorsed by, Pearson or Y. Daniel Liang. The chapter sequence and teaching devices follow the style of the <em>Introduction to Programming Using Python</em> textbook.</p>
+    </div>
+    <div>
+      <p><a href="#toc">Contents</a> · <a href="ch01-introduction.html">Chapter 1</a></p>
+      <p class="small">Progress is saved in this browser only.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

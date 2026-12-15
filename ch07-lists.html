@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7: Lists — Python, Step by Step</title>
+<meta name="description" content="Create lists, index and slice them, walk through values, sort with selection sort, count letters, and search with binary search.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch07">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 7
+    </nav>
+
+    <p class="chapter-kicker">Chapter 7</p>
+    <h1>Lists</h1>
+    <p class="chapter-lede">One variable holds one value. A list holds many values under one name, in order. This chapter covers indexing, slicing, list methods, sorting, counting letters and fast search.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>5</strong> exercises</span>
+      <span>about <strong>60</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Create a list, read and change its items by position, and slice a part of it.</li>
+        <li>Walk through a list by value and by index, and compute a total, an average and a maximum.</li>
+        <li>Pass a list to a function, and know when the function changes the caller's list.</li>
+        <li>Sort a list with selection sort, and explain why it works.</li>
+        <li>Use a list as a counter, and search a sorted list with binary search.</li>
+      </ul>
+    </section>
+
+    <section id="s6-1">
+      <h2 id="list-basics"><span class="secnum">7.1</span>List basics</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A list holds items in order, and each item has an <strong>index</strong>. Indexes start at 0. For a list of length <code>n</code>, the last index is <code>n - 1</code>, or <code>-1</code> in short form.</p>
+      </div>
+
+      <p>Write a list in square brackets with commas between the items. The items can be numbers, strings, or other lists. A list can change after it is created: it is <span class="term">mutable</span>.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">list_basics.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>scores = [72, 88, 95, 64]
+
+print("The list:", scores)
+print("Length:", len(scores))
+print("First:", scores[0])
+print("Last:", scores[-1])
+print("Middle slice:", scores[1:3])
+
+scores[0] = 80          # replace one item
+scores.append(100)      # add to the end
+scores.insert(1, 59)    # insert at index 1
+print("After changes:", scores)
+
+print("Largest:", max(scores))
+print("Smallest:", min(scores))
+print("Total:", sum(scores))
+print("Sorted copy:", sorted(scores))
+print("Original order:", scores)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Read <code>scores[1:3]</code> as “from index 1 up to, but not including, index 3”. The slice is a new list. <code>sorted(scores)</code> also returns a new list and leaves the original alone. <code>scores.sort()</code> would change the original, with no new list.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="memgrid">
+            <div><b>scores[0]</b>72</div>
+            <div><b>scores[1]</b>88</div>
+            <div><b>scores[2]</b>95</div>
+            <div><b>scores[3]</b>64</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 7.1</b> A list is one name for a row of boxes. The index is the position of a box, and the value is inside it.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 7.1 Common list methods and operations</caption>
+          <thead><tr><th>Operation</th><th>What it does</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="num">scores.append(x)</td><td>Adds <code>x</code> at the end</td><td><code>None</code></td></tr>
+            <tr><td class="num">scores.insert(i, x)</td><td>Puts <code>x</code> at index <code>i</code>, moves the rest right</td><td><code>None</code></td></tr>
+            <tr><td class="num">scores.remove(x)</td><td>Removes the first <code>x</code></td><td><code>None</code></td></tr>
+            <tr><td class="num">scores.pop()</td><td>Removes and returns the last item</td><td>the item</td></tr>
+            <tr><td class="num">scores.index(x)</td><td>Finds the position of <code>x</code></td><td>an index, or <code>ValueError</code></td></tr>
+            <tr><td class="num">scores.count(x)</td><td>Counts how many times <code>x</code> appears</td><td>a number</td></tr>
+            <tr><td class="num">scores.sort()</td><td>Sorts the list itself, in place</td><td><code>None</code></td></tr>
+            <tr><td class="num">sorted(scores)</td><td>Builds a new sorted list</td><td>a list</td></tr>
+            <tr><td class="num">x in scores</td><td>Tests membership</td><td><code>True</code> or <code>False</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>An index outside the list raises <code>IndexError</code>. <code>scores[10]</code> on a list of length 4 stops the program. Test the length first when the index comes from a calculation.</p>
+      </div>
+    </section>
+
+    <section id="s6-2">
+      <h2 id="walking-lists"><span class="secnum">7.2</span>Walking through a list</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Use <code>for value in values</code> when you only need each item. Use <code>for i in range(len(values))</code> when you need the position too.</p>
+      </div>
+
+      <p>Most list programs have the same shape: start an accumulator, visit every item, update the accumulator, then report. Here is that shape for a total, a maximum and a count.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">analyze_numbers.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>numbers = [12, 7, 33, 7, 19, 45]
+
+total = 0
+largest = numbers[0]
+for number in numbers:
+    total += number
+    if number &gt; largest:
+        largest = number
+
+average = total / len(numbers)
+
+above_average = 0
+for number in numbers:
+    if number &gt; average:
+        above_average += 1
+
+print("Numbers:", numbers)
+print(f"Total: {total}, average: {average:.2f}, largest: {largest}")
+print("Above average:", above_average)
+
+# When the position matters, loop over the indexes
+for i in range(len(numbers)):
+    print(f"numbers[{i}] = {numbers[i]}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>largest = numbers[0]</code> is safer than <code>largest = 0</code>, because the list may hold only negative numbers. Starting from the first item means the comparison is always valid.</p>
+
+      <p>The average is 20.5, so the values above it are 33 and 45. The count is 2. Check the output: 12, 7, 19 and 7 are not above 20.5.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>enumerate</code> gives both the index and the value in one loop: <code>for i, number in enumerate(numbers):</code>. It is shorter than <code>range(len(...))</code> and shows the intent clearly.</p>
+      </div>
+    </section>
+
+    <section id="s6-3">
+      <h2 id="lists-in-functions"><span class="secnum">7.3</span>Lists, functions and selection sort</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A list argument is not copied. A function that changes the list changes the caller's list. To protect the caller, copy the list first with <code>values[:]</code>.</p>
+      </div>
+
+      <p>Sorting puts the items in order. <span class="term">Selection sort</span> finds the smallest item and puts it first, then the next smallest, and so on. The outer loop fixes one position per pass; the inner loop searches the rest.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">selection_sort.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def selection_sort(values):
+    for i in range(len(values) - 1):
+        min_index = i
+        for j in range(i + 1, len(values)):
+            if values[j] &lt; values[min_index]:
+                min_index = j
+        values[i], values[min_index] = values[min_index], values[i]
+
+def sorted_copy(values):
+    result = values[:]      # copy, so the original is safe
+    selection_sort(result)
+    return result
+
+data = [29, 10, 14, 37, 13]
+
+print("Original:     ", data)
+print("Sorted copy:  ", sorted_copy(data))
+print("Still original:", data)
+
+selection_sort(data)
+print("Sorted in place:", data)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Trace the first pass of <code>[29, 10, 14, 37, 13]</code>. <code>min_index</code> starts at 0. Compare 10 with 29: smaller, so <code>min_index</code> becomes 1. 14 is not smaller than 10, 37 is not, 13 is not. Swap positions 0 and 1: <code>[10, 29, 14, 37, 13]</code>. Now the first item is final.</p>
+
+      <p>The second pass starts at index 1 and finds 13 at index 4: <code>[10, 13, 14, 37, 29]</code>. The third pass finds nothing smaller than 14. The fourth swaps 37 and 29: <code>[10, 13, 14, 29, 37]</code>. The outer loop runs four times for five items, because the last item is already in place.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Never write <code>result = values</code> when you mean a copy. That line creates a second name for the same list, so sorting <code>result</code> also sorts <code>values</code>. Use <code>values[:]</code> or <code>values.copy()</code>.</p>
+      </div>
+
+      <p>Selection sort is easy to explain but not fast: it compares about n²/2 pairs. Python's built-in <code>sort</code> uses a much faster method. Learn selection sort here to understand the idea, then use <code>sorted</code> in real code.</p>
+    </section>
+
+    <section id="s6-4">
+      <h2 id="letter-count"><span class="secnum">7.4</span>Case study: counting letters</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A list of counters works when the items are numbered from 0. Map a letter to a position with <code>ord(ch) - ord("a")</code>, then use that position as an index.</p>
+      </div>
+
+      <p>Count how often each letter of the alphabet appears in a sentence. There are 26 counters, all starting at 0. For each character, find its position and add 1.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">CountLetters.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def count_letters(text):
+    counts = [0] * 26
+    for ch in text.lower():
+        if "a" &lt;= ch &lt;= "z":
+            position = ord(ch) - ord("a")
+            counts[position] += 1
+    return counts
+
+def print_counts(counts):
+    for i in range(26):
+        if counts[i] &gt; 0:
+            letter = chr(ord("a") + i)
+            print(f"{letter}: {counts[i]}")
+
+sentence = "The quick brown fox jumps over the lazy dog"
+print_counts(count_letters(sentence))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>[0] * 26</code> builds a list of 26 zeros. <code>ord("a")</code> is 97, so <code>ord("c") - 97</code> is 2 and the letter c uses <code>counts[2]</code>. <code>chr(97 + 2)</code> turns the index back into “c”.</p>
+
+      <p>The sentence has no repeated rare letters; it was chosen to contain every letter once. The letter “o” appears four times and “e” three times, which is typical for English text. Run it on a longer sentence of your own and the shape of the counts will look familiar: e, t, a, o and i are the most common letters in English.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The <code>if "a" &lt;= ch &lt;= "z"</code> test skips spaces, punctuation and digits. Without it, a space would map to a negative index and count the wrong letter. Characters are ordered, so comparisons between them work like number comparisons.</p>
+      </div>
+    </section>
+
+    <section id="s6-5">
+      <h2 id="walkthrough6"><span class="secnum">7.5</span>Walkthrough: binary search</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Binary search halves the search range each pass. It is much faster than checking each item, but it works only on a sorted list.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Find 23 in a sorted list of ten numbers</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> The list is <code>[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]</code>. Find the position of 23. If it is absent, report −1. Count the comparisons for 23, and compare that with a linear search.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the method</span>
+              <p>Keep two indexes, <code>low</code> and <code>high</code>, that mark the possible range. Look at the middle item. If it is the key, stop. If the key is smaller, the answer is in the left half. If it is larger, the answer is in the right half. Then repeat.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Trace the search</span>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 7.2 Binary search for 23</caption>
+                  <thead><tr><th>Pass</th><th>low</th><th>high</th><th>mid</th><th>values[mid]</th><th>Action</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">0</td><td class="num">9</td><td class="num">4</td><td class="num">16</td><td>16 &lt; 23, so low = 5</td></tr>
+                    <tr><td>2</td><td class="num">5</td><td class="num">9</td><td class="num">7</td><td class="num">56</td><td>56 &gt; 23, so high = 6</td></tr>
+                    <tr><td>3</td><td class="num">5</td><td class="num">6</td><td class="num">5</td><td class="num">23</td><td>found at index 5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Three comparisons for ten items. A linear search would need six, because 23 is the sixth item. For a million items, binary search needs about twenty comparisons, and linear search may need a million.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Handle the missing key</span>
+              <p>The loop continues while <code>low &lt;= high</code>. If the range becomes empty, the key is not there, so return −1. Test with 17: pass 1 looks at 16 and sets low to 5; pass 2 looks at 56 and sets high to 6; pass 3 looks at 23, then high becomes 4. Now <code>low &gt; high</code> and the answer is −1.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the function</span>
+              <p>Three branches: found, go left, go right. The middle index is <code>(low + high) // 2</code>; integer division keeps it a valid index.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Search for the first item (2), the last item (91), a missing value (17), and a value in an empty list. Each must return a correct index or −1.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">BinarySearch.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def binary_search(values, key):
+    low = 0
+    high = len(values) - 1
+
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if key == values[mid]:
+            return mid
+        elif key &lt; values[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+
+    return -1
+
+numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+
+for key in (23, 2, 91, 17):
+    print(f"search {key:&gt;2} -> index {binary_search(numbers, key)}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The list must be sorted. On an unsorted list the halves mean nothing and the function can miss a key that is present. If you cannot keep the list sorted, use a linear search.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s6-6">
+      <h2 id="check-points6"><span class="secnum">7.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 7.1</span><span>For <code>values = [4, 9, 2, 7]</code>, what are <code>values[0]</code>, <code>values[-1]</code> and <code>values[1:3]</code>? What is the last valid index?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>4</code>, <code>7</code> and <code>[9, 2]</code>. The last valid index is 3, because the length is 4.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 7.2</span><span>What does this print? <code>a = [1, 2]</code>, <code>b = a</code>, <code>b.append(3)</code>, <code>print(a)</code>.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>[1, 2, 3]</code>. <code>b</code> is another name for the same list, not a copy. To make a separate list, write <code>b = a[:]</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 7.3</span><span>Why does the outer loop of selection sort stop at <code>len(values) - 1</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Each pass places one item in its final position. After <code>n - 1</code> passes, only the last item is left, and it must already be in the right place.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 7.4</span><span>What must be true before you can use binary search, and why?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The list must be sorted. The method decides which half to keep by comparing the key with the middle item, and that decision is valid only when the values are in order.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 7.5</span><span>Why does <code>counts = [0] * 26</code> work, and what is <code>counts</code> after the line runs?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Multiplying a one-item list by 26 repeats it. <code>counts</code> is a list of 26 zeros. The multiplication copies the value; with nested lists you would need care, because the inner lists would be shared.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s6-7">
+      <h2 id="exercises6"><span class="secnum">7.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">7.1</span>
+          <h3>Average and above-average count</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Read numbers until the user enters 0. Store them in a list. Display the average and how many values are above it. Use the sample <code>[12, 7, 33, 7, 19, 45]</code>: average 20.50, two values above.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>numbers = []
+while True:
+    value = eval(input("Enter a number (0 to finish): "))
+    if value == 0:
+        break
+    numbers.append(value)
+
+if len(numbers) == 0:
+    print("No numbers were entered")
+else:
+    average = sum(numbers) / len(numbers)
+    above = 0
+    for number in numbers:
+        if number &gt; average:
+            above += 1
+    print(f"Average: {average:.2f}")
+    print("Above average:", above)</code></pre>
+          <p class="why">The guard for an empty list prevents division by zero. <code>sum</code> and <code>len</code> replace a manual total loop; the second loop is still needed because the average must be known before the comparison.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">7.2</span>
+          <h3>Distinct numbers</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Given <code>[12, 7, 12, 33, 7, 45, 12]</code>, build a new list that keeps only the first occurrence of each value, in order. The result must be <code>[12, 7, 33, 45]</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>numbers = [12, 7, 12, 33, 7, 45, 12]
+
+distinct = []
+for number in numbers:
+    if number not in distinct:
+        distinct.append(number)
+
+print(distinct)</code></pre>
+          <p class="why"><code>in</code> checks the whole list, which is fine for small inputs. For a large list, a set would be faster. Keep the loop version until you have met sets.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">7.3</span>
+          <h3>Reverse a list in place</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Write <code>reverse_in_place(values)</code> that reverses the list without building a new one. Use two indexes that move toward each other. Test <code>[1, 2, 3, 4, 5]</code> and <code>[1, 2, 3, 4]</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def reverse_in_place(values):
+    i = 0
+    j = len(values) - 1
+    while i &lt; j:
+        values[i], values[j] = values[j], values[i]
+        i += 1
+        j -= 1
+
+for data in ([1, 2, 3, 4, 5], [1, 2, 3, 4], []):
+    reverse_in_place(data)
+    print(data)</code></pre>
+          <p class="why">The loop stops when the indexes meet or cross. An odd-length list leaves the middle item alone, which is correct: it is already in the middle. An empty list never enters the loop.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">7.4</span>
+          <h3>Count occurrences</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>count_occurrences(values, key)</code> and use it on <code>[1, 4, 1, 9, 1, 4]</code> to count 1 and 4. Check your answers with the built-in <code>list.count</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def count_occurrences(values, key):
+    count = 0
+    for value in values:
+        if value == key:
+            count += 1
+    return count
+
+data = [1, 4, 1, 9, 1, 4]
+for key in (1, 4, 9, 7):
+    print(key, "appears", count_occurrences(data, key), "times")
+    print("  check with count():", data.count(key))</code></pre>
+          <p class="why">Two independent answers must agree. The result for 7 is 0, not an error: counting is not searching, so a missing key is a normal case.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">7.5</span>
+          <h3>Binary search with a count</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write <code>binary_search(values, key)</code> that returns the index or −1. Then add a version that also prints how many comparisons it made. Test keys 2, 23, 91 and 17 on the ten-item list.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def binary_search(values, key):
+    low, high = 0, len(values) - 1
+    while low &lt;= high:
+        mid = (low + high) // 2
+        if key == values[mid]:
+            return mid
+        elif key &lt; values[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return -1
+
+def binary_search_counted(values, key):
+    low, high = 0, len(values) - 1
+    comparisons = 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        comparisons += 1
+        if key == values[mid]:
+            return mid, comparisons
+        elif key &lt; values[mid]:
+            high = mid - 1
+        else:
+            low = mid + 1
+    return -1, comparisons
+
+numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+for key in (2, 23, 91, 17):
+    index, comparisons = binary_search_counted(numbers, key)
+    print(f"key {key:&gt;2}: index {index:&gt;2}, comparisons {comparisons}")</code></pre>
+          <p class="why">The counter belongs inside the loop, just after the middle index is computed. Doubling the list length adds only one comparison, which is the point of binary search. The first function stays separate because the exercise asked for a plain index; in real code you would keep one version.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary6">
+      <h2 id="chapter-summary6"><span class="secnum">7.8</span>Chapter summary</h2>
+      <ul>
+        <li>A list holds items in order. Indexes start at 0; the last index is <code>-1</code>.</li>
+        <li>A slice such as <code>values[1:4]</code> is a new list. <code>sort</code> changes a list; <code>sorted</code> returns a new one.</li>
+        <li>Walk a list by value when the position does not matter, and by index when it does.</li>
+        <li>Lists are passed by reference. Copy with <code>values[:]</code> when the function must not change the caller's list.</li>
+        <li>Selection sort places one item per pass. Binary search halves the range per comparison and needs a sorted list.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 7</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

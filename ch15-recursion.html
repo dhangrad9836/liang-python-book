@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 15: Recursion — Python, Step by Step</title>
+<meta name="description" content="Solve problems with recursive functions: base cases, the call stack, recursion on lists and strings, the Towers of Hanoi, and recursive binary search.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch15">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 15
+    </nav>
+
+    <p class="chapter-kicker">Chapter 15</p>
+    <h1>Recursion</h1>
+    <p class="chapter-lede">A recursive function solves a problem by calling itself on a smaller version of the same problem. This chapter shows the base case, the call stack, and four classic recursive programs.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Write a recursive function with a base case and a smaller recursive call.</li>
+        <li>Trace a recursive call and explain the call stack.</li>
+        <li>Use recursion on lists and strings.</li>
+        <li>Solve the Towers of Hanoi and count its moves.</li>
+        <li>Write binary search as a recursive function.</li>
+      </ul>
+    </section>
+
+    <section id="s15-1">
+      <h2 id="recursive-thinking"><span class="secnum">15.1</span>Recursive thinking</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A recursive function calls itself with a <strong>smaller input</strong>. A <strong>base case</strong> returns without another call, and that is what stops the chain.</p>
+      </div>
+
+      <p>Here is a countdown. The function prints one number, then asks itself to count the rest. When the number reaches 0, the base case prints the last word and returns.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">countdown.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def countdown(n):
+    if n == 0:              # base case
+        print("Liftoff!")
+        return
+    print(n)
+    countdown(n - 1)        # smaller input
+
+countdown(3)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Two parts make the function work. The base case, <code>n == 0</code>, returns a result without a new call. The recursive call, <code>countdown(n - 1)</code>, always moves closer to that base case. Remove either part and the function is wrong.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">countdown(3)<small>prints 3</small></div>
+            <div class="arrow">→</div>
+            <div class="node">countdown(2)<small>prints 2</small></div>
+            <div class="arrow">→</div>
+            <div class="node">countdown(1)<small>prints 1</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">countdown(0)<small>base case</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 15.1</b> Each call makes the input smaller. The base case is the end of the chain.</figcaption>
+      </figure>
+
+      <p>Now look at a function with no base case:</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">no_base_case.py — do not run this</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>def countdown(n):
+    print(n)
+    countdown(n - 1)     # no base case: this never stops</code></pre>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Python stops a runaway recursion with <code>RecursionError: maximum recursion depth exceeded</code>. The limit is about 1000 calls by default. The program does not loop forever, but it does crash.</p>
+      </div>
+
+      <p>Recursion is a choice, not a requirement. Every recursive function in this chapter can be written with a loop. Use recursion when it makes the solution shorter and easier to read, and use a loop when the input is very large.</p>
+    </section>
+
+    <section id="s15-2">
+      <h2 id="tracing-recursion"><span class="secnum">15.2</span>Tracing a recursive call</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Each call waits for the smaller call to return. The waiting calls form a <strong>stack</strong>. The last call returns first, and the answers travel back up the stack.</p>
+      </div>
+
+      <p>The factorial of <code>n</code> is the product 1 × 2 × … × n. The rule is <code>n! = n × (n − 1)!</code>, and <code>1! = 1</code> is the base case.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 15.1 Tracing factorial(4)</caption>
+          <thead><tr><th>Call</th><th>n</th><th>Waits for</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="num">factorial(4)</td><td class="num">4</td><td class="num">4 * factorial(3)</td><td class="num">24</td></tr>
+            <tr><td class="num">factorial(3)</td><td class="num">3</td><td class="num">3 * factorial(2)</td><td class="num">6</td></tr>
+            <tr><td class="num">factorial(2)</td><td class="num">2</td><td class="num">2 * factorial(1)</td><td class="num">2</td></tr>
+            <tr><td class="num">factorial(1)</td><td class="num">1</td><td>base case</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Read the table from the bottom up. <code>factorial(1)</code> returns 1 at once. Then <code>factorial(2)</code> computes 2 × 1 and returns 2. Then 3 × 2 is 6, and 4 × 6 is 24. The multiplication happens on the way back, not on the way down.</p>
+
+      <p>The next program prints the calls and the returns, so you can see the stack in action. The indentation shows the depth.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">factorial_trace.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def factorial(n):
+    print("  " * (4 - n) + f"factorial({n}) called")
+    if n == 1:
+        result = 1
+    else:
+        result = n * factorial(n - 1)
+    print("  " * (4 - n) + f"factorial({n}) returns {result}")
+    return result
+
+print("Answer:", factorial(4))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The four “called” lines go down the stack. The four “returns” lines come back up. The answer appears last, because the first call is the last to finish.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Each waiting call keeps its own copy of <code>n</code>. That is why the same name holds 4, 3, 2 and 1 at the same moment. A recursive function is not one function with one set of values; it is many active calls, each with its own values.</p>
+      </div>
+    </section>
+
+    <section id="s15-3">
+      <h2 id="recursion-on-sequences"><span class="secnum">15.3</span>Recursion on lists and strings</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A list or string becomes smaller with a slice. The base case is the empty list, or a string of length 0 or 1.</p>
+      </div>
+
+      <p>Three small functions show the pattern. Each one handles the first item, then asks itself to handle the rest.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">sequences.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def total(values):
+    if not values:                  # empty list
+        return 0
+    return values[0] + total(values[1:])
+
+def reverse(text):
+    if len(text) &lt;= 1:
+        return text
+    return reverse(text[1:]) + text[0]
+
+def is_palindrome(text):
+    text = text.lower().replace(" ", "")
+    if len(text) &lt;= 1:
+        return True
+    if text[0] != text[-1]:
+        return False
+    return is_palindrome(text[1:-1])
+
+print("Total:", total([3, 1, 4, 1, 5]))
+print("Reverse:", reverse("recursion"))
+print("Palindrome:", is_palindrome("Never odd or even"))
+print("Palindrome:", is_palindrome("python"))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>total</code> adds the first value to the total of the rest. <code>reverse</code> puts the first character after the reversed rest. <code>is_palindrome</code> compares the two ends, then moves inward.</p>
+
+      <p>The palindrome check strips spaces and changes the text to lower case first, so “Never odd or even” counts. Without that step, the space and the capital N would make the test fail.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p><code>values[1:]</code> builds a new list on every call. For a list of 10,000 items that is a lot of copying. A loop is faster for big inputs. Recursion is best when the input is small or the problem splits in half.</p>
+      </div>
+    </section>
+
+    <section id="s15-4">
+      <h2 id="hanoi"><span class="secnum">15.4</span>Case study: the Towers of Hanoi</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Move the top n − 1 disks out of the way, move the largest disk, then move the n − 1 disks onto it. The same rule solves every smaller tower.</p>
+      </div>
+
+      <p>Three pegs hold a tower of disks. Only one disk moves at a time, and a larger disk may never sit on a smaller one. The goal is to move the whole tower from peg A to peg C.</p>
+
+      <p>For one disk, the move is direct. For n disks, the largest disk must go to the target last, so the other n − 1 disks must first move to the spare peg. That is the same problem with a smaller tower.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">hanoi.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def hanoi(n, source, spare, target):
+    if n == 0:                      # base case: nothing to move
+        return
+    hanoi(n - 1, source, target, spare)     # clear the small disks
+    print(f"Move disk {n} from {source} to {target}")
+    hanoi(n - 1, spare, source, target)     # put them back
+
+hanoi(3, "A", "B", "C")
+print("Total moves:", 2 ** 3 - 1)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The program prints seven moves for three disks. The largest disk moves once, in the middle. The two smaller disks move twice: once to the spare peg, once onto the target.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 15.2 Moves needed for n disks</caption>
+          <thead><tr><th>Disks</th><th>Moves</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1</td><td class="num">1</td><td>Move it directly</td></tr>
+            <tr><td class="num">2</td><td class="num">3</td><td>2 × 1 + 1</td></tr>
+            <tr><td class="num">3</td><td class="num">7</td><td>2 × 3 + 1</td></tr>
+            <tr><td class="num">4</td><td class="num">15</td><td>2 × 7 + 1</td></tr>
+            <tr><td class="num">10</td><td class="num">1023</td><td>2¹⁰ − 1</td></tr>
+            <tr><td class="num">64</td><td class="num">18,446,744,073,709,551,615</td><td>2⁶⁴ − 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The count doubles plus one at each step, so it is <code>2 ** n - 1</code>. That growth is the reason the puzzle is famous: a 64-disk tower needs about 18 quintillion moves.</p>
+
+      <div class="callout bytheway">
+        <span class="label">By the way</span>
+        <p>An old story says that monks in a temple move 64 golden disks, one per second. At that speed the task takes about 585 billion years. The story is not true, but the arithmetic is correct.</p>
+      </div>
+    </section>
+
+    <section id="s15-5">
+      <h2 id="walkthrough15"><span class="secnum">15.5</span>Walkthrough: recursive binary search</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Binary search is naturally recursive: test the middle, then search the half that can contain the key. The base case is an empty range.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Find 23 in a sorted list, using recursion</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> The list is <code>[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]</code>. Write a recursive function that returns the index of a key, or −1 when the key is absent.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Name the smaller problem</span>
+              <p>The function needs the range it may search, so it takes <code>low</code> and <code>high</code> as parameters. The first call uses the whole list: <code>low = 0</code>, <code>high = 9</code>.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Find the base case</span>
+              <p>If <code>low &gt; high</code>, the range is empty and the key is not there. Return −1. This case also stops the recursion.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the calls</span>
+              <p>Each call either returns, or makes one smaller call.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 15.3 Recursive search for 23</caption>
+                  <thead><tr><th>Call</th><th>low</th><th>high</th><th>mid</th><th>values[mid]</th><th>Next</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">0</td><td class="num">9</td><td class="num">4</td><td class="num">16</td><td>16 &lt; 23: search (5, 9)</td></tr>
+                    <tr><td>2</td><td class="num">5</td><td class="num">9</td><td class="num">7</td><td class="num">56</td><td>56 &gt; 23: search (5, 6)</td></tr>
+                    <tr><td>3</td><td class="num">5</td><td class="num">6</td><td class="num">5</td><td class="num">23</td><td>found: return 5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the function</span>
+              <p>Three cases: found, go left, go right. The middle index is <code>(low + high) // 2</code>. Each recursive call changes one end of the range, so the range always shrinks.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Search for the first item (2), the last item (91), a missing value (17), and a value in an empty list. Each must return a correct index or −1.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">RecursiveBinarySearch.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def binary_search(values, key, low, high):
+    if low &gt; high:                  # empty range: not found
+        return -1
+
+    mid = (low + high) // 2
+    if key == values[mid]:
+        return mid
+    if key &lt; values[mid]:
+        return binary_search(values, key, low, mid - 1)
+    return binary_search(values, key, mid + 1, high)
+
+numbers = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+
+for key in (23, 2, 91, 17):
+    index = binary_search(numbers, key, 0, len(numbers) - 1)
+    print(f"search {key:&gt;2} -> index {index}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The list must be sorted. The recursive version uses the same comparisons as the loop version in Chapter 7, but the range travels in the parameters instead of in local variables.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s15-6">
+      <h2 id="check-points15"><span class="secnum">15.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 15.1</span><span>Which two parts must every recursive function have?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A base case that returns without another call, and a recursive call with a smaller input that moves toward that base case.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 15.2</span><span>How many calls does <code>factorial(5)</code> make, including the first one?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Five: <code>factorial(5)</code>, <code>(4)</code>, <code>(3)</code>, <code>(2)</code> and <code>(1)</code>. The last call hits the base case and returns 1.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 15.3</span><span>What happens when a recursive function has no base case?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The calls never stop, so Python raises <code>RecursionError: maximum recursion depth exceeded</code> after about 1000 calls. The program stops with an error.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 15.4</span><span>Why does <code>total(values[1:])</code> make progress toward the base case?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Each call removes one item, so the list gets shorter. After all items are removed, the list is empty and the base case returns 0.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 15.5</span><span>How many moves does the Towers of Hanoi need for 4 disks, and for 5 disks?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>15 moves for 4 disks and 31 for 5 disks, because the count is <code>2 ** n - 1</code>.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s15-7">
+      <h2 id="exercises15"><span class="secnum">15.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">15.1</span>
+          <h3>Recursive power</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>power(base, exponent)</code> that returns <code>base ** exponent</code> for a whole exponent of 0 or more, using recursion. Test 2¹⁰ and 3⁴.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def power(base, exponent):
+    if exponent == 0:
+        return 1
+    return base * power(base, exponent - 1)
+
+print(power(2, 10))
+print(power(3, 4))</code></pre>
+          <p class="why">The base case is <code>exponent == 0</code>, because any number to the power 0 is 1. Each call reduces the exponent by 1, so the chain always ends. The answers are 1024 and 81.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">15.2</span>
+          <h3>Recursive greatest common divisor</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>gcd(a, b)</code> using Euclid's rule: if <code>b</code> is 0, the answer is <code>a</code>; otherwise the answer is <code>gcd(b, a % b)</code>. Test 48 and 18, and 17 and 5.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def gcd(a, b):
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+print(gcd(48, 18))
+print(gcd(17, 5))</code></pre>
+          <p class="why">The pair gets smaller at every call: (48, 18), then (18, 12), then (12, 6), then (6, 0). The answers are 6 and 1. The recursive form is shorter than the loop version in Chapter 5, and it makes the rule easy to read.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">15.3</span>
+          <h3>Count the digits</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>count_digits(number)</code> that returns how many digits a whole number has, using recursion. Test 0, 7, 932 and 1000000.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def count_digits(number):
+    if number &lt; 10:
+        return 1
+    return 1 + count_digits(number // 10)
+
+for n in (0, 7, 932, 1000000):
+    print(n, count_digits(n))</code></pre>
+          <p class="why">A number below 10 has one digit. Otherwise, remove the last digit with <code>// 10</code> and add 1 to the count of the rest. The answers are 1, 1, 3 and 7.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">15.4</span>
+          <h3>Fibonacci with a memo</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>The Fibonacci numbers are 0, 1, 1, 2, 3, 5, … where each number is the sum of the two before it. Write a recursive function with a dictionary that remembers answers already computed. Print the first ten numbers and <code>fibonacci(30)</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def fibonacci(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n in memo:
+        return memo[n]
+    if n &lt;= 1:
+        return n
+    memo[n] = fibonacci(n - 1, memo) + fibonacci(n - 2, memo)
+    return memo[n]
+
+for n in range(10):
+    print(fibonacci(n), end=" ")
+print()
+print("fibonacci(30) =", fibonacci(30))</code></pre>
+          <p class="why">Without the memo, <code>fibonacci(30)</code> makes more than a million calls, because the same values are computed again and again. The dictionary turns that into about 30 calls. The first ten numbers are 0 1 1 2 3 5 8 13 21 34, and <code>fibonacci(30)</code> is 832040.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary15">
+      <h2 id="chapter-summary15"><span class="secnum">15.8</span>Chapter summary</h2>
+      <ul>
+        <li>A recursive function calls itself with a smaller input and stops at a base case.</li>
+        <li>Waiting calls form a stack. The last call returns first, and the answers travel back up.</li>
+        <li>Lists and strings get smaller with slices, so the empty list or a one-character string is a natural base case.</li>
+        <li>The Towers of Hanoi needs <code>2 ** n - 1</code> moves, which grows very fast.</li>
+        <li>Recursion can make a solution shorter, but it uses memory for each call. Use a loop for very large inputs.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 15</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

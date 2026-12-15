@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 17: Sorting — Python, Step by Step</title>
+<meta name="description" content="Sort lists with selection, bubble, insertion, merge and quick sort. Trace each method, count comparisons, and compare their cost.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch17">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 17
+    </nav>
+
+    <p class="chapter-kicker">Chapter 17</p>
+    <h1>Sorting</h1>
+    <p class="chapter-lede">Sorting puts the items of a list in order. It is the most studied problem in computer science, because many other jobs become easy after the data is sorted. This chapter builds five sorting methods and counts what each one costs.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Sort a list with selection sort and bubble sort, and trace one pass of each.</li>
+        <li>Insert each item into a sorted left part with insertion sort.</li>
+        <li>Divide a list, sort the parts and merge them with merge sort.</li>
+        <li>Partition a list around a pivot with quick sort, and name its worst case.</li>
+        <li>Count comparisons, and choose a method that fits the size of the data.</li>
+      </ul>
+    </section>
+
+    <section id="s17-1">
+      <h2 id="selection-bubble"><span class="secnum">17.1</span>Selection sort and bubble sort</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Selection sort finds the smallest item and puts it first, then repeats on the rest. Bubble sort swaps neighbours that are out of order, so large items move to the end.</p>
+      </div>
+
+      <p>Both methods work in place: they change the list you give them. Both need about n²/2 comparisons for n items, so they are slow for large lists. They are still worth learning, because their loops are easy to trace and they show the two main ideas: <em>find the minimum</em> and <em>compare neighbours</em>.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">selection_and_bubble.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def selection_sort(values):
+    values = values[:]              # work on a copy
+    comparisons = 0
+    for i in range(len(values) - 1):
+        min_index = i
+        for j in range(i + 1, len(values)):
+            comparisons += 1
+            if values[j] &lt; values[min_index]:
+                min_index = j
+        values[i], values[min_index] = values[min_index], values[i]
+    return values, comparisons
+
+def bubble_sort(values):
+    values = values[:]
+    comparisons = 0
+    for i in range(len(values) - 1):
+        swapped = False
+        for j in range(len(values) - 1 - i):
+            comparisons += 1
+            if values[j] &gt; values[j + 1]:
+                values[j], values[j + 1] = values[j + 1], values[j]
+                swapped = True
+        if not swapped:             # a clean pass means sorted
+            break
+    return values, comparisons
+
+data = [29, 10, 14, 37, 13]
+print("Selection:", selection_sort(data))
+print("Bubble on mixed data: ", bubble_sort(data))
+print("Bubble on sorted data:", bubble_sort([1, 2, 3, 4, 5]))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Selection sort always makes 10 comparisons for five items: 4 + 3 + 2 + 1. Bubble sort makes 10 comparisons on the mixed list, but only 4 on a list that is already sorted, because one clean pass ends the loop. That early exit is the one advantage of bubble sort.</p>
+
+      <div class="trace-wrap">
+        <table class="trace-table">
+          <caption>Table 17.1 First pass of selection sort on [29, 10, 14, 37, 13]</caption>
+          <thead><tr><th>j</th><th>values[j]</th><th>values[min_index]</th><th>Smaller?</th><th>min_index</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">10</td><td class="num">29</td><td>yes</td><td class="num">1</td></tr>
+            <tr><td>2</td><td class="num">14</td><td class="num">10</td><td>no</td><td class="num">1</td></tr>
+            <tr><td>3</td><td class="num">37</td><td class="num">10</td><td>no</td><td class="num">1</td></tr>
+            <tr><td>4</td><td class="num">13</td><td class="num">10</td><td>no</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>After the pass, positions 0 and 1 are swapped: <code>[10, 29, 14, 37, 13]</code>. The first item is now final and never moves again. The next pass starts at index 1.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Both functions copy the list first with <code>values[:]</code>. Without the copy, the caller's list would change too. Decide which behaviour you want, and say so in the function name, for example <code>sorted_copy</code>.</p>
+      </div>
+    </section>
+
+    <section id="s17-2">
+      <h2 id="insertion-sort"><span class="secnum">17.2</span>Insertion sort</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Insertion sort keeps a sorted part on the left. It takes the next item, shifts larger items right, and drops the item into the gap.</p>
+      </div>
+
+      <p>Think of a hand of cards. You hold the cards in order, then take one new card and slide it into place. The left part grows by one item on each pass, and the right part shrinks.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">insertion_sort.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def insertion_sort(values):
+    values = values[:]
+    for i in range(1, len(values)):
+        key = values[i]
+        j = i - 1
+        while j &gt;= 0 and values[j] &gt; key:
+            values[j + 1] = values[j]   # shift right
+            j -= 1
+        values[j + 1] = key             # drop into the gap
+        print(f"after placing {key}: {values}")
+    return values
+
+print("Sorted:", insertion_sort([29, 10, 14, 37, 13]))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Insertion sort is fast when the list is almost sorted: each item moves only a short distance. For a reversed list it is as slow as the other simple sorts, because every item travels the whole way to the front.</p>
+
+      <div class="trace-wrap">
+        <table class="trace-table">
+          <caption>Table 17.2 Inserting 13 into the sorted part [10, 14, 29, 37]</caption>
+          <thead><tr><th>Compare</th><th>values[j]</th><th>Action</th><th>List so far</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">37</td><td>37 &gt; 13, shift right</td><td class="num">[10, 14, 29, 37, 37]</td></tr>
+            <tr><td>2</td><td class="num">29</td><td>29 &gt; 13, shift right</td><td class="num">[10, 14, 29, 29, 37]</td></tr>
+            <tr><td>3</td><td class="num">14</td><td>14 &gt; 13, shift right</td><td class="num">[10, 14, 14, 29, 37]</td></tr>
+            <tr><td>4</td><td class="num">10</td><td>10 &gt; 13 is false, stop</td><td class="num">[10, 13, 14, 29, 37]</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The condition <code>j &gt;= 0 and values[j] &gt; key</code> must test the index first. Python checks <code>and</code> from left to right and stops at the first false part, so <code>values[-1]</code> is never read after the index runs out.</p>
+      </div>
+    </section>
+
+    <section id="s17-3">
+      <h2 id="merge-sort"><span class="secnum">17.3</span>Merge sort</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Merge sort splits the list in half, sorts each half, then merges the two sorted halves. Merging two sorted lists takes one pass over both.</p>
+      </div>
+
+      <p>This is the first method in the chapter that is fast on large data. It needs extra memory for the merged lists, but it makes about n log n comparisons instead of n². The price is the extra list.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">merge_sort.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    print("merge", left, "+", right, "->", result)
+    return result
+
+def merge_sort(values):
+    if len(values) &lt;= 1:            # one item is already sorted
+        return values
+    mid = len(values) // 2
+    left = merge_sort(values[:mid])
+    right = merge_sort(values[mid:])
+    return merge(left, right)
+
+print("Sorted:", merge_sort([8, 3, 5, 1, 9, 2]))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The recursion stops when a piece has one item. Then the merges run from the bottom up: small pieces first, then larger pieces, until one list remains. The printed lines show that order.</p>
+
+      <div class="trace-wrap">
+        <table class="trace-table">
+          <caption>Table 17.3 Merging [3, 8] and [1, 5]</caption>
+          <thead><tr><th>Step</th><th>Compare</th><th>Take</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">3 vs 1</td><td class="num">1</td><td class="num">[1]</td></tr>
+            <tr><td>2</td><td class="num">3 vs 5</td><td class="num">3</td><td class="num">[1, 3]</td></tr>
+            <tr><td>3</td><td class="num">8 vs 5</td><td class="num">5</td><td class="num">[1, 3, 5]</td></tr>
+            <tr><td>4</td><td>right side empty</td><td class="num">8</td><td class="num">[1, 3, 5, 8]</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>result.extend(left[i:])</code> copies whatever is left after one side runs out. Only one of the two extends can add items, because the loop stopped when one side was empty.</p>
+      </div>
+    </section>
+
+    <section id="s17-4">
+      <h2 id="quick-sort"><span class="secnum">17.4</span>Quick sort</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Quick sort chooses a pivot, moves smaller items to its left and larger items to its right, then sorts the two parts. After the partition, the pivot is in its final place.</p>
+      </div>
+
+      <p>The partition below uses the last item as the pivot. The index <code>i</code> marks the end of the smaller part. Each item that is not larger than the pivot is swapped into that part.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">quick_sort.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def partition(values, low, high):
+    pivot = values[high]
+    i = low - 1
+    for j in range(low, high):
+        if values[j] &lt;= pivot:
+            i += 1
+            values[i], values[j] = values[j], values[i]
+    values[i + 1], values[high] = values[high], values[i + 1]
+    print(f"pivot {pivot}: {values[low:high + 1]}")
+    return i + 1
+
+def quick_sort(values, low=0, high=None):
+    if high is None:
+        high = len(values) - 1
+    if low &lt; high:
+        p = partition(values, low, high)
+        quick_sort(values, low, p - 1)
+        quick_sort(values, p + 1, high)
+    return values
+
+print("Sorted:", quick_sort([38, 27, 43, 3, 9, 82, 10]))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Quick sort is usually faster than merge sort in practice, because it moves items inside one list and needs no second list. Its weakness is the choice of pivot: on an already sorted list, taking the last item as the pivot gives the worst case, about n² comparisons.</p>
+
+      <div class="trace-wrap">
+        <table class="trace-table">
+          <caption>Table 17.4 Partition of [38, 27, 43, 3, 9, 82, 10] with pivot 10</caption>
+          <thead><tr><th>j</th><th>values[j]</th><th>values[j] &lt;= 10?</th><th>i</th><th>List</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td class="num">38</td><td>no</td><td class="num">-1</td><td class="num">[38, 27, 43, 3, 9, 82, 10]</td></tr>
+            <tr><td>1</td><td class="num">27</td><td>no</td><td class="num">-1</td><td class="num">[38, 27, 43, 3, 9, 82, 10]</td></tr>
+            <tr><td>2</td><td class="num">43</td><td>no</td><td class="num">-1</td><td class="num">[38, 27, 43, 3, 9, 82, 10]</td></tr>
+            <tr><td>3</td><td class="num">3</td><td>yes</td><td class="num">0</td><td class="num">[3, 27, 43, 38, 9, 82, 10]</td></tr>
+            <tr><td>4</td><td class="num">9</td><td>yes</td><td class="num">1</td><td class="num">[3, 9, 43, 38, 27, 82, 10]</td></tr>
+            <tr><td>5</td><td class="num">82</td><td>no</td><td class="num">1</td><td class="num">[3, 9, 43, 38, 27, 82, 10]</td></tr>
+            <tr><td>end</td><td>swap pivot</td><td>—</td><td class="num">2</td><td class="num">[3, 9, 10, 38, 27, 82, 43]</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Do not test quick sort only on random data. Run it on a sorted list, a reversed list and a list with many equal values. Those cases show the worst behaviour and the bugs in the partition.</p>
+      </div>
+    </section>
+
+    <section id="s17-5">
+      <h2 id="walkthrough17"><span class="secnum">17.5</span>Walkthrough: merge sort step by step</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Trace the splits first, then the merges. The merge order is the reverse of the split order, because the smallest pieces finish first.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Sort [38, 27, 43, 3, 9, 82, 10] with merge sort</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Sort seven numbers with merge sort. Show the pieces at each level, then the merges, and check the final order.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the method</span>
+              <p>Split the list at the middle. Sort the left half and the right half with the same method. Merge the two sorted halves. A piece with one item is already sorted, so the recursion stops there.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Trace the splits</span>
+              <p>Seven items split into three and four. Each part splits again, until every piece holds one item.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 17.5 The split tree</caption>
+                  <thead><tr><th>Level</th><th>Pieces</th></tr></thead>
+                  <tbody>
+                    <tr><td>0</td><td class="num">[38, 27, 43, 3, 9, 82, 10]</td></tr>
+                    <tr><td>1</td><td class="num">[38, 27, 43] and [3, 9, 82, 10]</td></tr>
+                    <tr><td>2</td><td class="num">[38], [27, 43] and [3, 9], [82, 10]</td></tr>
+                    <tr><td>3</td><td class="num">[38], [27], [43], [3], [9], [82], [10]</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the merges</span>
+              <p>Merging starts at the bottom. Each merge takes the smaller front item from the two sorted pieces.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 17.6 The merges, in order</caption>
+                  <thead><tr><th>Merge</th><th>Left</th><th>Right</th><th>Result</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">[27]</td><td class="num">[43]</td><td class="num">[27, 43]</td></tr>
+                    <tr><td>2</td><td class="num">[38]</td><td class="num">[27, 43]</td><td class="num">[27, 38, 43]</td></tr>
+                    <tr><td>3</td><td class="num">[3]</td><td class="num">[9]</td><td class="num">[3, 9]</td></tr>
+                    <tr><td>4</td><td class="num">[82]</td><td class="num">[10]</td><td class="num">[10, 82]</td></tr>
+                    <tr><td>5</td><td class="num">[3, 9]</td><td class="num">[10, 82]</td><td class="num">[3, 9, 10, 82]</td></tr>
+                    <tr><td>6</td><td class="num">[27, 38, 43]</td><td class="num">[3, 9, 10, 82]</td><td class="num">[3, 9, 10, 27, 38, 43, 82]</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the program</span>
+              <p>Keep <code>merge</code> separate from <code>merge_sort</code>. The merge is the part with the loop; the sort is the part with the recursion. Test the merge alone with two sorted lists.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Test an empty list, one item, two items in reverse order, and a list with equal values. The empty list must return an empty list, not an error.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">MergeSortTrace.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def merge(left, right):
+    result = []
+    i = j = 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    result.extend(left[i:])
+    result.extend(right[j:])
+    print(f"merge {left} + {right} -> {result}")
+    return result
+
+def merge_sort(values):
+    if len(values) &lt;= 1:
+        return values
+    mid = len(values) // 2
+    left = merge_sort(values[:mid])
+    right = merge_sort(values[mid:])
+    return merge(left, right)
+
+data = [38, 27, 43, 3, 9, 82, 10]
+print("Sorted:", merge_sort(data))
+print("Empty:", merge_sort([]))
+print("One:  ", merge_sort([5]))</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Compare the printed merges with Table 17.6. The order must match, because the recursion always finishes the left half before it starts the right half.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s17-6">
+      <h2 id="check-points17"><span class="secnum">17.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 17.1</span><span>What is the list after one full pass of selection sort on <code>[5, 3, 8, 1]</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>[1, 3, 8, 5]</code>. The smallest item is 1 at index 3, so it swaps with the first item. The rest keeps its order.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 17.2</span><span>Why can bubble sort stop after a pass with no swaps?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>If no neighbours were out of order, then every pair is in order, so the whole list is sorted. Another pass cannot change anything.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 17.3</span><span>Where does insertion sort put 7 in the sorted part <code>[2, 4, 9, 11]</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>At index 2, between 4 and 9. The items 9 and 11 shift one place right, and the list becomes <code>[2, 4, 7, 9, 11]</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 17.4</span><span>What are the two halves of <code>[38, 27, 43, 3, 9, 82, 10]</code> in merge sort?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>[38, 27, 43]</code> and <code>[3, 9, 82, 10]</code>. The middle index is <code>7 // 2 = 3</code>, so the left half takes the first three items.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 17.5</span><span>When does quick sort become slow, and how do you reduce that risk?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It becomes slow when the pivot splits the list into one large part and one empty part, which happens on sorted data when the first or last item is the pivot. Choose the middle item, or a random item, as the pivot to make that case unlikely.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s17-7">
+      <h2 id="exercises17"><span class="secnum">17.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">17.1</span>
+          <h3>Sort words by length</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Sort <code>["pear", "fig", "banana", "kiwi", "apple"]</code> by length, shortest first. Then sort by length and, for equal lengths, by the word itself. Use <code>key</code> and explain why the first result keeps “pear” before “kiwi”.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>words = ["pear", "fig", "banana", "kiwi", "apple"]
+
+by_length = sorted(words, key=len)
+print(by_length)
+
+by_length_then_word = sorted(words, key=lambda word: (len(word), word))
+print(by_length_then_word)</code></pre>
+          <p class="why"><code>sorted</code> is stable: items with the same key keep their original order, so “pear” stays before “kiwi”. The second call uses a tuple key, and Python compares the length first, then the word. The results are <code>['fig', 'pear', 'kiwi', 'apple', 'banana']</code> and <code>['fig', 'kiwi', 'pear', 'apple', 'banana']</code>.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">17.2</span>
+          <h3>Count the comparisons in bubble sort</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Add a counter to bubble sort. Run it on a mixed list, an already sorted list and a reversed list of five items. Explain the three counts.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def bubble_count(values):
+    values = values[:]
+    comparisons = 0
+    for i in range(len(values) - 1):
+        swapped = False
+        for j in range(len(values) - 1 - i):
+            comparisons += 1
+            if values[j] &gt; values[j + 1]:
+                values[j], values[j + 1] = values[j + 1], values[j]
+                swapped = True
+        if not swapped:
+            break
+    return values, comparisons
+
+for data in ([5, 1, 4, 2, 8], [1, 2, 3, 4, 5], [5, 4, 3, 2, 1]):
+    print(data, "->", bubble_count(data))</code></pre>
+          <p class="why">The counts are 9, 4 and 10. The sorted list needs one clean pass of four comparisons. The mixed list needs three passes, because its third pass has no swaps. The reversed list needs all four passes, because every pass swaps.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">17.3</span>
+          <h3>Sort records by two keys</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Sort <code>[("Ana", 92), ("Ben", 78), ("Chen", 92), ("Dara", 85)]</code> by score, highest first. When two scores are equal, put the names in alphabetical order.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>records = [("Ana", 92), ("Ben", 78), ("Chen", 92), ("Dara", 85)]
+
+by_score = sorted(records, key=lambda record: (-record[1], record[0]))
+
+for name, score in by_score:
+    print(f"{name:&gt;5}: {score}")</code></pre>
+          <p class="why">The key is a tuple. A negative score reverses the number order without a second sort, and the name breaks the tie. The output starts with Ana 92, then Chen 92, then Dara 85, then Ben 78.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">17.4</span>
+          <h3>Find the first place a list is out of order</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Write <code>first_break(values)</code> that returns the index of the first item that is larger than the item after it, or −1 when the list is sorted. Test it on sorted, broken, equal and empty lists.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def first_break(values):
+    for i in range(len(values) - 1):
+        if values[i] &gt; values[i + 1]:
+            return i
+    return -1
+
+for data in ([1, 3, 5, 7], [1, 3, 2, 7], [4, 4, 5], []):
+    print(data, "->", first_break(data))</code></pre>
+          <p class="why">The loop stops at the first break, so it does no extra work. Equal neighbours are not a break, because the list is still in non-decreasing order. The results are −1, 1, −1 and −1. For a quick check, <code>values == sorted(values)</code> also works, but it copies and sorts the list.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="s17-8">
+      <h2 id="chapter-summary17"><span class="secnum">17.8</span>Chapter summary</h2>
+      <ul>
+        <li>Selection sort places the smallest remaining item on each pass. Bubble sort swaps neighbours and can stop early.</li>
+        <li>Insertion sort keeps a sorted left part and shifts larger items right. It is fast on almost-sorted data.</li>
+        <li>Merge sort splits, sorts and merges. It needs extra memory and makes about n log n comparisons.</li>
+        <li>Quick sort partitions around a pivot. It is fast on average and slow when the pivot splits badly.</li>
+        <li>Python's <code>sorted</code> and <code>list.sort</code> are stable and fast. Use them in real code, and use these methods to learn how sorting works.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 17</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 18: Linked Lists, Stacks, Queues, and Priority Queues — Python, Step by Step</title>
+<meta name="description" content="Build a linked list from nodes, then use stacks, queues and priority queues for undo, waiting lines and urgent tasks.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch18">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 18
+    </nav>
+
+    <p class="chapter-kicker">Chapter 18</p>
+    <h1>Linked Lists, Stacks, Queues, and Priority Queues</h1>
+    <p class="chapter-lede">A list keeps its items side by side. A linked list keeps each item in its own box and stores a link to the next box. This chapter builds that chain, then uses three classic containers: the stack, the queue and the priority queue.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>6</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>60</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Build a chain of nodes and walk from the head to the end.</li>
+        <li>Add, insert, delete and search in a linked list by changing links.</li>
+        <li>Use a stack for last-in, first-out work, such as checking brackets.</li>
+        <li>Use a queue for first-in, first-out work, such as a waiting line.</li>
+        <li>Use a priority queue to serve the most urgent task first.</li>
+      </ul>
+    </section>
+
+    <section id="s18-1">
+      <h2 id="nodes"><span class="secnum">18.1</span>Nodes and a singly linked list</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A linked list is a chain of <strong>nodes</strong>. Each node holds one value and a link to the next node. The first node is the <strong>head</strong>. The last node links to <code>None</code>, which marks the end.</p>
+      </div>
+
+      <p>A Python list stores its items in one block of memory. A linked list stores each item in a separate object. The objects are joined by references, so the items can live anywhere in memory.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">head<small>Node(10)</small></div>
+            <div class="arrow">→</div>
+            <div class="node">Node(20)<small>next</small></div>
+            <div class="arrow">→</div>
+            <div class="node">Node(30)<small>next</small></div>
+            <div class="arrow">→</div>
+            <div class="node soft">None<small>end of chain</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 18.1</b> A linked list of three nodes. Only the head is needed to reach every node. Follow <code>next</code> until it is <code>None</code>.</figcaption>
+      </figure>
+
+      <p>A node is a small class with two attributes. <code>value</code> holds the data. <code>next</code> holds the link. A new node starts with <code>next = None</code>, because it is not joined to anything yet.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">linked_nodes.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+# Build the chain 10 -> 20 -> 30 by hand
+head = Node(10)
+head.next = Node(20)
+head.next.next = Node(30)
+
+# Walk the chain from the head
+node = head
+count = 0
+while node is not None:
+    print(node.value, end=" ")
+    node = node.next
+    count += 1
+print()
+print("Nodes:", count)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The loop uses a second name, <code>node</code>, and moves it along the chain. The head stays where it is, so the list can be walked again. If the loop moved <code>head</code> instead, the start of the list would be lost.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 18.1 A list and a linked list</caption>
+          <thead><tr><th>Job</th><th>Python list</th><th>Linked list</th></tr></thead>
+          <tbody>
+            <tr><td>Read item <code>i</code></td><td>One step: <code>values[i]</code></td><td>Walk <code>i</code> links from the head</td></tr>
+            <tr><td>Add at the end</td><td>Fast: <code>append</code></td><td>Walk to the last node, then link</td></tr>
+            <tr><td>Insert in the middle</td><td>Moves every later item</td><td>Changes two links</td></tr>
+            <tr><td>Memory</td><td>One block, no links</td><td>One object per node, plus a link</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>If you lose the head, you lose the whole list. Python frees the nodes when nothing points to them. Keep one name for the head and use a second name to walk.</p>
+      </div>
+    </section>
+
+    <section id="s18-2">
+      <h2 id="list-operations"><span class="secnum">18.2</span>Linked list operations</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Most linked list work changes links, not values. For an insert, set the new node's link first, then point the old node at the new one. For a delete, point the previous node past the node you remove.</p>
+      </div>
+
+      <p>The four operations below cover the usual needs: add at the end, insert after a node, delete the first node with a value, and collect the values for printing.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">linked_operations.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+def append(head, value):
+    new_node = Node(value)
+    if head is None:
+        return new_node
+    node = head
+    while node.next is not None:
+        node = node.next
+    node.next = new_node
+    return head
+
+def insert_after(node, value):
+    new_node = Node(value)
+    new_node.next = node.next
+    node.next = new_node
+
+def delete(head, value):
+    if head is None:
+        return None
+    if head.value == value:
+        return head.next
+    node = head
+    while node.next is not None and node.next.value != value:
+        node = node.next
+    if node.next is not None:
+        node.next = node.next.next
+    return head
+
+def to_list(head):
+    values = []
+    node = head
+    while node is not None:
+        values.append(node.value)
+        node = node.next
+    return values
+
+head = None
+for value in (10, 20, 30):
+    head = append(head, value)
+print("After appends:  ", to_list(head))
+
+insert_after(head, 15)
+print("After insert 15:", to_list(head))
+
+head = delete(head, 20)
+print("After delete 20:", to_list(head))
+
+head = delete(head, 99)
+print("After delete 99:", to_list(head))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Trace the insert. The list is 10 → 20 → 30 and <code>node</code> points at 10. The new node 15 takes 10's link, so 15 → 20. Then 10 takes a link to 15. The chain becomes 10 → 15 → 20 → 30. If the two lines were in the other order, 20 would be lost.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 18.2 The links after each change</caption>
+          <thead><tr><th>Step</th><th>Action</th><th>Chain</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>append 10, 20, 30</td><td class="num">10 → 20 → 30 → None</td></tr>
+            <tr><td>2</td><td>insert 15 after 10</td><td class="num">10 → 15 → 20 → 30 → None</td></tr>
+            <tr><td>3</td><td>delete 20</td><td class="num">10 → 15 → 30 → None</td></tr>
+            <tr><td>4</td><td>delete 99 (absent)</td><td class="num">10 → 15 → 30 → None</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><code>delete</code> stops at the node <em>before</em> the one to remove. That is why the loop looks at <code>node.next.value</code>. To remove the node, point <code>node.next</code> at <code>node.next.next</code>. The removed node has no name left, so Python frees it.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Deleting the head is a special case, because there is no previous node. The function returns the new head, and the caller must keep it: <code>head = delete(head, value)</code>. Forgetting the assignment is a common bug.</p>
+      </div>
+    </section>
+
+    <section id="s18-3">
+      <h2 id="stacks"><span class="secnum">18.3</span>Stacks</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A stack is last in, first out (LIFO). The last item pushed is the first item popped. A Python list is already a stack: <code>append</code> pushes, <code>pop</code> removes the last item.</p>
+      </div>
+
+      <p>Think of a pile of plates. You add a plate on top and take a plate from the top. You cannot take the bottom plate without moving the others first.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 18.3 Stack operations with a list</caption>
+          <thead><tr><th>Operation</th><th>Code</th><th>Result on <code>[3, 5]</code></th></tr></thead>
+          <tbody>
+            <tr><td>Push</td><td class="num">stack.append(8)</td><td class="num">[3, 5, 8]</td></tr>
+            <tr><td>Peek</td><td class="num">stack[-1]</td><td class="num">8</td></tr>
+            <tr><td>Pop</td><td class="num">stack.pop()</td><td class="num">8, stack is [3, 5]</td></tr>
+            <tr><td>Is empty?</td><td class="num">len(stack) == 0</td><td class="num">False</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A classic stack problem is checking brackets. Every opening bracket must be closed by the matching kind, in the right order. Push each opening bracket. On a closing bracket, pop and compare.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">balanced_brackets.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def is_balanced(text):
+    stack = []
+    pairs = {")": "(", "]": "[", "}": "{"}
+
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+
+    return len(stack) == 0
+
+for text in ("(a + b) * c", "{[()]}", "(a + b]", "((a)"):
+    print(f"{text!r:>12}: {is_balanced(text)}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>For <code>"(a + b]"</code>, the stack holds <code>(</code> when the <code>]</code> arrives. The pop gives <code>(</code>, which is not <code>[</code>, so the answer is <code>False</code>. For <code>"((a)"</code>, one <code>(</code> is left on the stack at the end, so the answer is also <code>False</code>.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Never pop an empty stack. <code>[].pop()</code> raises <code>IndexError</code>. Test <code>if not stack</code> first, as the example does. The same rule applies to any container: check that it has an item before you remove one.</p>
+      </div>
+    </section>
+
+    <section id="s18-4">
+      <h2 id="queues"><span class="secnum">18.4</span>Queues</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A queue is first in, first out (FIFO). Items join at the back and leave from the front. Use <code>collections.deque</code>, which removes from the front in constant time.</p>
+      </div>
+
+      <p>A queue is a waiting line. The first person to arrive is the first person served. A list can act as a queue, but <code>pop(0)</code> must move every other item one place left, so it is slow for long lines.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">ticket_queue.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>from collections import deque
+
+queue = deque()
+for name in ("Ana", "Ben", "Chen"):
+    queue.append(name)
+
+print("Queue:", list(queue))
+print("Serving:", queue.popleft())
+
+queue.append("Dara")
+print("Queue now:", list(queue))
+print("Serving:", queue.popleft())
+print("Waiting:", len(queue))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Ana arrives first, so Ana is served first. Dara joins at the back, behind Ben and Chen. The queue is a fair way to share one service among many waiting jobs: a printer, a call centre, or a web server.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 18.4 Queue operations with deque</caption>
+          <thead><tr><th>Operation</th><th>Code</th><th>Cost</th></tr></thead>
+          <tbody>
+            <tr><td>Join at the back</td><td class="num">queue.append(x)</td><td>Constant</td></tr>
+            <tr><td>Leave from the front</td><td class="num">queue.popleft()</td><td>Constant</td></tr>
+            <tr><td>Look at the front</td><td class="num">queue[0]</td><td>Constant</td></tr>
+            <tr><td>Join at the front</td><td class="num">queue.appendleft(x)</td><td>Constant</td></tr>
+            <tr><td>Remove from the back</td><td class="num">queue.pop()</td><td>Constant</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>deque</code> is a double-ended queue. It supports both ends, so it can act as a stack or a queue. For a pure stack, a plain list is enough and slightly simpler.</p>
+      </div>
+    </section>
+
+    <section id="s18-5">
+      <h2 id="priority-queues"><span class="secnum">18.5</span>Priority queues</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A priority queue serves the item with the smallest key first, not the item that arrived first. Python's <code>heapq</code> module keeps the smallest item at index 0, so push and pop are fast.</p>
+      </div>
+
+      <p>In a hospital, the most urgent patient is seen first, even if another patient arrived earlier. A priority queue models that rule. Each item carries a priority number; a smaller number means more urgent.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">urgent_tasks.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import heapq
+
+tasks = []
+heapq.heappush(tasks, (3, "email"))
+heapq.heappush(tasks, (1, "server down"))
+heapq.heappush(tasks, (2, "backup"))
+heapq.heappush(tasks, (1, "disk full"))
+
+while tasks:
+    priority, name = heapq.heappop(tasks)
+    print(priority, name)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The two priority-1 tasks come out first. Between them, <code>"disk full"</code> comes before <code>"server down"</code>, because a tuple is compared from left to right and then by the second item. That tie-break is useful: the order is always the same.</p>
+
+      <p><code>heappush</code> and <code>heappop</code> each take about log n steps for n items. Sorting the whole list would take more work when you only need the next urgent item.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Do not add items to the heap with <code>tasks.append(...)</code>. That breaks the heap order, and <code>heappop</code> can then return the wrong item. Use <code>heappush</code> for every new item, or call <code>heapify</code> once on a full list.</p>
+      </div>
+    </section>
+
+    <section id="s18-6">
+      <h2 id="walkthrough18"><span class="secnum">18.6</span>Walkthrough: trace a linked list insert and delete</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Draw the chain before and after each change. A link diagram shows a lost node at once, before the program runs.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Insert 15 after 10, then delete 20</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Start with the chain 10 → 20 → 30. Insert 15 after the node with 10. Then delete the node with 20. Show the chain after each step, and keep the head correct.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Draw the starting chain</span>
+              <p>Three nodes, three links. The head points at 10, and the last node points at <code>None</code>. Write the links down, because every later step changes one of them.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Insert after 10</span>
+              <p>Find the node with 10. Create the new node 15. Set <code>new.next = node.next</code>, so 15 points at 20. Then set <code>node.next = new</code>, so 10 points at 15. The order matters: the first line saves 20 before the second line overwrites the link to it.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Delete 20</span>
+              <p>Walk until the next node holds 20. That node is 15. Set <code>node.next = node.next.next</code>, so 15 points at 30. The node 20 is now unreachable and Python frees it.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Check the head</span>
+              <p>The head still points at 10, because neither change touched the first node. If the delete had removed 10, the function would have to return a new head.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Delete a value that is absent: the chain must not change. Delete the head: the new head must be the second node. Delete from a one-node list: the result must be <code>None</code>.</p>
+            </li>
+          </ol>
+
+          <div class="trace-wrap">
+            <table class="trace-table">
+              <caption>Table 18.5 The chain after each step</caption>
+              <thead><tr><th>Step</th><th>Action</th><th>head</th><th>Chain</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>start</td><td class="num">10</td><td class="num">10 → 20 → 30 → None</td></tr>
+                <tr><td>1</td><td>new.next = 10.next</td><td class="num">10</td><td class="num">10 → 20 → 30, 15 → 20</td></tr>
+                <tr><td>2</td><td>10.next = 15</td><td class="num">10</td><td class="num">10 → 15 → 20 → 30 → None</td></tr>
+                <tr><td>3</td><td>15.next = 15.next.next</td><td class="num">10</td><td class="num">10 → 15 → 30 → None</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">insert_delete.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+def show(head):
+    parts = []
+    node = head
+    while node is not None:
+        parts.append(str(node.value))
+        node = node.next
+    print(" -> ".join(parts) + " -> None")
+
+# Start with 10 -> 20 -> 30
+head = Node(10)
+head.next = Node(20)
+head.next.next = Node(30)
+show(head)
+
+# Insert 15 after 10
+node = head
+new_node = Node(15)
+new_node.next = node.next
+node.next = new_node
+show(head)
+
+# Delete 20
+node = head
+while node.next is not None and node.next.value != 20:
+    node = node.next
+node.next = node.next.next
+show(head)</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The output shows the three chains from the table. Change the delete value to 10 and the program fails: the loop never finds 10, so it stops at the last node and the delete line has no node to skip. Removing the head needs its own test.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s18-7">
+      <h2 id="check-points18"><span class="secnum">18.7</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 18.1</span><span>Why does reading item 50 of a linked list take longer than reading item 50 of a Python list?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A Python list can jump straight to index 50. A linked list has no index, so the program must follow 50 links from the head. The cost grows with the position.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 18.2</span><span>What does <code>node.next = node.next.next</code> do?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It removes the node after <code>node</code> from the chain by linking <code>node</code> to the node after that one. The removed node is no longer reachable.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 18.3</span><span>Why is a stack called LIFO? Give one task where that order is correct.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Last in, first out: the item pushed last is popped first. Undo in an editor is a natural stack: the most recent change is the first one undone.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 18.4</span><span>Why is <code>queue.pop(0)</code> on a list a poor way to serve a queue, and what should you use instead?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Removing the first item moves every other item one place left, so the cost grows with the length of the queue. Use <code>collections.deque</code> and <code>popleft()</code>, which is constant time.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 18.5</span><span>What does <code>heapq.heappop</code> return from <code>[(3, "email"), (1, "server down")]</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It returns <code>(1, "server down")</code>, the smallest tuple. Tuples compare by their first item, so the smallest priority comes out first.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s18-8">
+      <h2 id="exercises18"><span class="secnum">18.8</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">18.1</span>
+          <h3>Reverse a linked list</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Build the chain 1 → 2 → 3 → 4 → 5, then reverse it by changing links. Do not copy the values into a list. Print the chain before and after.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        node = Node(value)
+        node.next = head
+        head = node
+    return head
+
+def reverse(head):
+    previous = None
+    node = head
+    while node is not None:
+        following = node.next
+        node.next = previous
+        previous = node
+        node = following
+    return previous
+
+def to_list(head):
+    values = []
+    while head is not None:
+        values.append(head.value)
+        head = head.next
+    return values
+
+head = build([1, 2, 3, 4, 5])
+print("Before:", to_list(head))
+head = reverse(head)
+print("After: ", to_list(head))</code></pre>
+          <p class="why">Three names move along the chain: <code>previous</code>, <code>node</code> and <code>following</code>. Save the next node before you change the link, or the rest of the chain is lost. The new head is the old last node.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">18.2</span>
+          <h3>Undo with a stack</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write a small editor class. <code>type_text</code> adds text and saves the old text on a stack. <code>undo</code> restores the last saved text, or reports that there is nothing to undo.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Editor:
+    def __init__(self):
+        self.text = ""
+        self.undo_stack = []
+
+    def type_text(self, text):
+        self.undo_stack.append(self.text)
+        self.text += text
+
+    def undo(self):
+        if self.undo_stack:
+            self.text = self.undo_stack.pop()
+            return True
+        return False
+
+editor = Editor()
+editor.type_text("Hello")
+editor.type_text(", world")
+print("Text:", editor.text)
+editor.undo()
+print("After undo:", editor.text)
+editor.undo()
+print("After undo:", editor.text)
+print("Can undo again:", editor.undo())</code></pre>
+          <p class="why">Each change saves the state before it, so undo is one pop. The stack grows with the number of changes, which is why real editors keep a limited history.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">18.3</span>
+          <h3>A print queue</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Put three print jobs in a queue, then print them one by one. After each job, show how many jobs are still waiting. Use <code>deque</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>from collections import deque
+
+queue = deque(["report.pdf", "photo.jpg"])
+queue.append("notes.txt")
+print("Jobs:", list(queue))
+
+while queue:
+    job = queue.popleft()
+    print("Printing", job, "-", len(queue), "left")</code></pre>
+          <p class="why">The loop ends when the queue is empty, because an empty deque is false. The first job in the list is the first one printed. A real printer queue also stores the owner and the number of copies, but the order is the same.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">18.4</span>
+          <h3>Merge two sorted lists</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write <code>merge(left, right)</code> that joins two sorted lists into one sorted list. Test it with <code>[1, 4, 7]</code> and <code>[2, 3, 9, 10]</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def merge(left, right):
+    result = []
+    i = 0
+    j = 0
+
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+print(merge([1, 4, 7], [2, 3, 9, 10]))</code></pre>
+          <p class="why">Two indexes walk the inputs. Each pass copies the smaller front item. When one list runs out, the rest of the other list is already sorted, so it is copied in one step. This is the merge step of merge sort in Chapter 17.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary18">
+      <h2 id="chapter-summary18"><span class="secnum">18.9</span>Chapter summary</h2>
+      <ul>
+        <li>A linked list is a chain of nodes. Each node holds a value and a link to the next node; the last link is <code>None</code>.</li>
+        <li>Insert and delete by changing links. Save the next link before you overwrite it, and return a new head when the first node changes.</li>
+        <li>A stack is LIFO. A list is a stack: <code>append</code> pushes and <code>pop</code> removes the top.</li>
+        <li>A queue is FIFO. Use <code>collections.deque</code> and <code>popleft()</code> for constant-time service.</li>
+        <li>A priority queue serves the smallest key first. Use <code>heapq</code> and push every item with <code>heappush</code>.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 18</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

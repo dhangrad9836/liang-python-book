@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10: Basic GUI Programming Using Tkinter — Python, Step by Step</title>
+<meta name="description" content="Build a desktop window with Tkinter: labels, buttons, entries, StringVar, pack and grid layout, events and callbacks.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch10">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 10
+    </nav>
+
+    <p class="chapter-kicker">Chapter 10</p>
+    <h1>Basic GUI Programming Using Tkinter</h1>
+    <p class="chapter-lede">A program with a window is easier to use than a program that asks for text. Tkinter is the GUI toolkit that comes with Python. This chapter builds a window from labels, buttons and entries, arranges them with two layout methods, and connects them to functions.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>3</strong> live examples</span>
+      <span><strong>6</strong> desktop listings</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>50</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Open a window with <code>Tk()</code>, set its title and size, and start the event loop.</li>
+        <li>Place labels, buttons and text entries in a window.</li>
+        <li>Arrange widgets with <code>pack</code> and <code>grid</code>, and explain the difference.</li>
+        <li>Connect a button to a function with <code>command=</code>, and read a key press with <code>bind</code>.</li>
+        <li>Build a complete temperature converter window with input checks.</li>
+      </ul>
+    </section>
+
+    <section id="s10-1">
+      <h2 id="first-window"><span class="secnum">10.1</span>A first window</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A Tkinter program creates one root window, adds widgets to it, then calls <code>mainloop()</code>. <code>mainloop()</code> waits for the user and runs your functions in reply.</p>
+      </div>
+
+      <p>The toolkit is in the module <code>tkinter</code>, which is part of a normal Python install. Import it under a short name, then build the window:</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">FirstWindow.py — desktop only</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.title("My first window")
+window.geometry("320x200")
+
+label = tk.Label(window, text="Hello, GUI")
+label.pack()
+
+window.mainloop()</code></pre>
+      </div>
+
+      <p>The name <code>window</code> holds the root window. <code>title</code> sets the text in the title bar. <code>geometry("320x200")</code> sets the size in pixels, width first. The label is a child of <code>window</code>, and <code>pack()</code> puts it inside. The last line hands control to Tkinter and keeps the window on screen until you close it.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>These Tkinter listings need a desktop screen, so they do not run in this page: the Python here runs inside the browser and has no window system. The live examples in this chapter show the same logic without Tkinter. To run a listing, save it as <code>FirstWindow.py</code> and run <code>python FirstWindow.py</code> on your own computer.</p>
+      </div>
+
+      <p>The widgets form a tree. The root window is the parent. Frames and widgets sit below it. Each widget has one parent, and the parent decides where the child appears.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Tk<small>the root window</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">Label<small>"Celsius"</small></div>
+            <div class="node alt">Entry<small>typed text</small></div>
+            <div class="node alt">Button<small>command=convert</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 10.1</b> The widget tree of a small window. The root is the parent of every widget at the top level.</figcaption>
+      </figure>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>A widget is an object, like the objects in Chapter 9. <code>tk.Label(window, text="Hello")</code> creates a <code>Label</code> object. The call <code>label.pack()</code> calls a method on that object.</p>
+      </div>
+    </section>
+
+    <section id="s10-2">
+      <h2 id="labels-buttons-entries"><span class="secnum">10.2</span>Labels, buttons and entries</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <code>Label</code> shows text. A <code>Button</code> runs a function when it is pressed. An <code>Entry</code> holds one line of text that the user can type and your program can read.</p>
+      </div>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 10.1 The three widgets used in almost every window</caption>
+          <thead><tr><th>Widget</th><th>Main options</th><th>How you use it</th></tr></thead>
+          <tbody>
+            <tr><td class="num">Label</td><td class="num">text, textvariable, font</td><td>Show a message. Change it with <code>.config(text=...)</code>.</td></tr>
+            <tr><td class="num">Button</td><td class="num">text, command</td><td>Run a function when pressed. The function takes no arguments.</td></tr>
+            <tr><td class="num">Entry</td><td class="num">textvariable, width, show</td><td>Read with <code>.get()</code>, write with <code>.delete(0, "end")</code> and <code>.insert(0, text)</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">Greeting.py — desktop only</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>import tkinter as tk
+
+def greet():
+    name = name_entry.get()
+    result_label.config(text=f"Hello, {name}!")
+
+window = tk.Tk()
+window.title("Greeting")
+
+name_var = tk.StringVar()
+name_entry = tk.Entry(window, textvariable=name_var)
+name_entry.pack()
+
+button = tk.Button(window, text="Greet", command=greet)
+button.pack()
+
+result_label = tk.Label(window, text="Type a name, then press Greet")
+result_label.pack()
+
+window.mainloop()</code></pre>
+      </div>
+
+      <p><code>command=greet</code> passes the function itself, with no brackets. If you write <code>command=greet()</code>, Python calls the function once while building the window, and the button stores its result. That is a common mistake and it gives no error message.</p>
+
+      <p>A <code>StringVar</code> is a link between the widget and your program. The entry writes into it as the user types. <code>name_var.get()</code> reads the text and <code>name_var.set("Ada")</code> writes it. You can pass the same variable to two widgets, and both stay in step.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>.config()</code> changes an option of a widget after it is created. <code>result_label.config(text="Done")</code> replaces the label text. The window redraws by itself.</p>
+      </div>
+    </section>
+
+    <section id="s10-3">
+      <h2 id="layout"><span class="secnum">10.3</span>Layout with pack and grid</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>pack</code> stacks widgets in a column by default. <code>grid</code> puts them in named rows and columns. Cluster throughout: use one method inside one parent widget.</p>
+      </div>
+
+      <p><code>pack</code> is quick for a short column or row. The option <code>side</code> chooses the edge: <code>"top"</code> is the default, and <code>"left"</code> builds a row. The option <code>fill</code> lets a widget grow.</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">Packing.py — desktop only</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.title("Packing")
+window.geometry("300x120")
+
+tk.Label(window, text="Name").pack(side="left", padx=8)
+tk.Entry(window).pack(side="left", fill="x", expand=True, padx=8)
+tk.Button(window, text="OK").pack(side="left", padx=8)
+
+window.mainloop()</code></pre>
+      </div>
+
+      <p><code>grid</code> gives each widget a <code>row</code> and a <code>column</code>, counted from 0. That is clearer when the window looks like a form or a table. The option <code>sticky</code> says which edges the widget sticks to: <code>"w"</code> for the left edge, <code>"ew"</code> to stretch across both sides, <code>"nsew"</code> for all four.</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">GridLayout.py — desktop only</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.title("Grid layout")
+
+tk.Label(window, text="Celsius").grid(row=0, column=0, sticky="e", padx=8, pady=8)
+tk.Entry(window, width=12).grid(row=0, column=1, padx=8, pady=8)
+tk.Label(window, text="Fahrenheit").grid(row=1, column=0, sticky="e", padx=8, pady=8)
+tk.Label(window, text="212.0").grid(row=1, column=1, sticky="w", padx=8, pady=8)
+tk.Button(window, text="Convert").grid(row=2, column=0, columnspan=2, sticky="ew", padx=8, pady=(0, 8))
+
+window.mainloop()</code></pre>
+      </div>
+
+      <p>A cell is <em>not</em> a fixed size. Tkinter sizes each column to its widest widget, then adds the padding. The run below shows the arithmetic for a fixed cell size. Real Tkinter does the same with measured widths.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">grid_positions.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code># Where does a grid cell start? No tkinter is needed for this part.
+CELL_W, CELL_H = 80, 30
+PAD = 4
+
+def cell_origin(row, column):
+    x = column * (CELL_W + PAD)
+    y = row * (CELL_H + PAD)
+    return x, y
+
+for row, column in [(0, 0), (0, 1), (1, 0), (2, 3)]:
+    x, y = cell_origin(row, column)
+    print(f"row {row}, column {column} -> x={x}, y={y}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Column 1 starts at x = 84, because the first cell is 80 wide and the gap is 4. Row 2 starts at y = 68. The formula is a multiplication, not a list of cases, so it works for any row and column.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Do not mix <code>pack</code> and <code>grid</code> for widgets with the same parent. Tkinter accepts only one geometry manager per parent, and mixing them can freeze the window. Use <code>pack</code> in one frame and <code>grid</code> in another frame if you need both.</p>
+      </div>
+    </section>
+
+    <section id="s10-4">
+      <h2 id="events"><span class="secnum">10.4</span>Events and callbacks</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A callback is a function you give to a widget. Tkinter keeps it and calls it later, when the user acts. <code>command=</code> is for buttons and takes no arguments. <code>bind</code> is for keys and mouse actions and passes an event object.</p>
+      </div>
+
+      <p>The window does not run your function in the order of the file. It waits. When the user presses the button, Tkinter looks up the function stored in <code>command</code> and calls it. The program you wrote is a set of replies, not a list of steps.</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">BindExample.py — desktop only</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>import tkinter as tk
+
+def on_return(event):
+    text = f"You typed: {entry.get()}"
+    result.config(text=text)
+
+def on_escape(event):
+    result.config(text="Cleared")
+    entry.delete(0, "end")
+
+window = tk.Tk()
+window.title("Keyboard events")
+
+entry = tk.Entry(window)
+entry.pack(padx=10, pady=10)
+entry.bind("&lt;Return&gt;", on_return)
+entry.bind("&lt;Escape&gt;", on_escape)
+
+result = tk.Label(window, text="Press Enter or Escape")
+result.pack(padx=10, pady=10)
+
+entry.focus()
+window.mainloop()</code></pre>
+      </div>
+
+      <p>Here the function takes one parameter, <code>event</code>. Tkinter passes an event object with facts about what happened: <code>event.widget</code> is the widget, <code>event.keysym</code> is the key name, and <code>event.x</code> and <code>event.y</code> are the mouse position for a click. The function is registered with <code>bind("&lt;Return&gt;", on_return)</code>, not called.</p>
+
+      <p>You can also keep functions in a list and call them in turn. Tkinter does exactly this when it runs the callbacks that the user has triggered:</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">callback_order.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>log = []
+
+def on_click():
+    log.append("button clicked")
+
+def on_submit():
+    log.append("form submitted")
+
+def on_reset():
+    log.append("form cleared")
+
+# Tkinter stores each function, then calls it when its event arrives.
+# Here the "events" arrive in this fixed order.
+for handler in (on_click, on_submit, on_reset, on_click):
+    handler()
+
+for number, entry in enumerate(log, start=1):
+    print(f"{number}. {entry}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The loop does not call the function by name; it calls whatever function the name refers to. This is why a function can be stored in a variable, put in a list and passed as <code>command</code>. The last click is the same function as the first, and it runs again without new code.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Errors inside a callback do not always stop the window. Tkinter prints the traceback in the terminal and keeps the window open. Read the terminal when a button appears to do nothing.</p>
+      </div>
+    </section>
+
+    <section id="s10-5">
+      <h2 id="walkthrough10"><span class="secnum">10.5</span>Walkthrough: a temperature converter window</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Design the grid before you write the code. One row and one column for each fact or control tells you the size of the window and the job of every widget.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Convert Celsius to Fahrenheit in a window</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Build a window with one entry for Celsius. Pressing Convert shows the Fahrenheit value. Pressing Clear empties both fields. A value that is not a number shows a short message, not a crash.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · List the widgets and their cells</span>
+              <p>The window has two facts and two controls. Put the facts in the grid first.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 10.2 The grid plan</caption>
+                  <thead><tr><th>Widget</th><th>row</th><th>column</th><th>Job</th></tr></thead>
+                  <tbody>
+                    <tr><td>Label "Celsius"</td><td class="num">0</td><td class="num">0</td><td>Name the input</td></tr>
+                    <tr><td>Entry (celsius)</td><td class="num">0</td><td class="num">1</td><td>Read the value</td></tr>
+                    <tr><td>Label "Fahrenheit"</td><td class="num">1</td><td class="num">0</td><td>Name the output</td></tr>
+                    <tr><td>Label (result)</td><td class="num">1</td><td class="num">1</td><td>Show the answer</td></tr>
+                    <tr><td>Button "Convert"</td><td class="num">2</td><td class="num">0-1</td><td>Run the conversion</td></tr>
+                    <tr><td>Button "Clear"</td><td class="num">3</td><td class="num">0-1</td><td>Reset the window</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Write the pure function first</span>
+              <p>The formula does not need a window, so test it alone: <code>f = c * 9 / 5 + 32</code>. At 0 it gives 32.0, at 100 it gives 212.0, and at 37.5 it gives 99.5.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 10.3 A trace of the conversion and the check</caption>
+                  <thead><tr><th>Typed text</th><th>After float()</th><th>Fahrenheit</th><th>Shown</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">"0"</td><td class="num">0.0</td><td class="num">32.0</td><td>32.0</td></tr>
+                    <tr><td class="num">"100"</td><td class="num">100.0</td><td class="num">212.0</td><td>212.0</td></tr>
+                    <tr><td class="num">"37.5"</td><td class="num">37.5</td><td class="num">99.5</td><td>99.5</td></tr>
+                    <tr><td class="num">"abc"</td><td>ValueError</td><td>—</td><td>Enter a number</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Write the callbacks</span>
+              <p><code>convert</code> reads the entry, converts it inside <code>try</code>, then updates the result label. <code>clear</code> sets the <code>StringVar</code> to an empty string and clears the label. Neither function returns a value; their job is to change widgets.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Build the window</span>
+              <p>Create the root, create each widget with its grid cell, and finish with <code>mainloop()</code>. Keep the widget variables that you need later: the entry, the result label and the <code>StringVar</code>.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Test an empty entry, a negative value and a word. The empty entry and the word must show a message; −40 must show −40.0, the point where both scales meet.</p>
+            </li>
+          </ol>
+
+          <div class="example">
+            <div class="example-bar">
+              <span class="title">TemperatureConverter.py — desktop only</span>
+              <span class="actions"><button data-copy type="button">Copy</button></span>
+            </div>
+<pre><code>import tkinter as tk
+
+def to_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
+
+def convert():
+    try:
+        celsius = float(celsius_var.get())
+    except ValueError:
+        result_label.config(text="Enter a number")
+        return
+    result_label.config(text=f"{to_fahrenheit(celsius):.1f}")
+
+def clear():
+    celsius_var.set("")
+    result_label.config(text="")
+
+window = tk.Tk()
+window.title("Temperature converter")
+
+celsius_var = tk.StringVar()
+
+tk.Label(window, text="Celsius").grid(row=0, column=0, sticky="e", padx=8, pady=8)
+tk.Entry(window, textvariable=celsius_var, width=12).grid(row=0, column=1, padx=8, pady=8)
+
+tk.Label(window, text="Fahrenheit").grid(row=1, column=0, sticky="e", padx=8, pady=8)
+result_label = tk.Label(window, text="")
+result_label.grid(row=1, column=1, sticky="w", padx=8, pady=8)
+
+tk.Button(window, text="Convert", command=convert).grid(
+    row=2, column=0, columnspan=2, sticky="ew", padx=8)
+tk.Button(window, text="Clear", command=clear).grid(
+    row=3, column=0, columnspan=2, sticky="ew", padx=8, pady=(0, 8))
+
+window.mainloop()</code></pre>
+          </div>
+
+          <p>The same logic without Tkinter, so you can run it here and check the numbers:</p>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">converter_logic.py</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def to_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
+
+def convert_text(text):
+    try:
+        value = float(text)
+    except ValueError:
+        return "Enter a number"
+    return f"{to_fahrenheit(value):.1f}"
+
+for typed in ("0", "100", "37.5", "-40", "abc", ""):
+    print(f"{typed!r:>6} -> {convert_text(typed)}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The empty string and the word give the same message, because <code>float("")</code> and <code>float("abc")</code> both raise <code>ValueError</code>. The window stays open in both cases.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s10-6">
+      <h2 id="check-points10"><span class="secnum">10.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 10.1</span><span>What does <code>mainloop()</code> do, and what happens if you leave it out?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It starts the event loop: Tkinter draws the window, waits for clicks and keys, and calls your callbacks. Without it, the program builds the widgets and then ends, so the window never appears.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 10.2</span><span>Why does <code>command=greet</code> work but <code>command=greet()</code> fail to do what you want?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>command=greet</code> stores the function for later. <code>greet()</code> calls it at once, while the window is being built, and stores its return value (<code>None</code>). The button then has nothing to call.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 10.3</span><span>What is the difference between <code>pack()</code> and <code>grid()</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>pack</code> stacks widgets against an edge, in a column by default. <code>grid</code> puts each widget in a row and column. Use one method for all children of the same parent.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 10.4</span><span>What is a <code>StringVar</code> for?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It links a widget to a value in your program. An <code>Entry</code> with <code>textvariable=name_var</code> writes into it, and the program reads the current text with <code>name_var.get()</code>. Setting the variable updates the widget.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 10.5</span><span>Why can the Tkinter listings not run in this page?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The page runs Python inside a web browser. That Python has no window system, so <code>tkinter</code> is not available. The listings need a desktop Python install. The live examples show the same logic as plain functions.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s10-7">
+      <h2 id="exercises10"><span class="secnum">10.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">10.1</span>
+          <h3>Miles to kilometres window</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Build a window with an entry for miles and a button. Show the distance in kilometres with two decimals. One mile is 1.60934 kilometres. Show a message when the entry is not a number.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+
+def convert():
+    try:
+        miles = float(miles_var.get())
+    except ValueError:
+        result_label.config(text="Enter a number")
+        return
+    result_label.config(text=f"{miles * 1.60934:.2f} km")
+
+window = tk.Tk()
+window.title("Miles to kilometres")
+
+miles_var = tk.StringVar()
+tk.Label(window, text="Miles").grid(row=0, column=0, sticky="e", padx=8, pady=8)
+tk.Entry(window, textvariable=miles_var, width=12).grid(row=0, column=1, padx=8, pady=8)
+tk.Button(window, text="Convert", command=convert).grid(
+    row=1, column=0, columnspan=2, sticky="ew", padx=8)
+result_label = tk.Label(window, text="")
+result_label.grid(row=2, column=0, columnspan=2, pady=8)
+
+window.mainloop()</code></pre>
+          <p class="why">The conversion and the input check are the same as in the walkthrough. Only the factor changes. Ten miles must show 16.09 km.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">10.2</span>
+          <h3>Sign-in form</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Build a form with entries for a name and a password, where the password is shown as stars. On Sign in, warn if a field is empty, warn if the password has fewer than 8 characters, and otherwise show a welcome dialog.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+from tkinter import messagebox
+
+def sign_in():
+    user = user_entry.get()
+    password = password_entry.get()
+    if user == "" or password == "":
+        messagebox.showwarning("Missing data", "Enter a name and a password")
+    elif len(password) &lt; 8:
+        messagebox.showwarning("Weak password", "Use at least 8 characters")
+    else:
+        messagebox.showinfo("Welcome", f"Signed in as {user}")
+
+window = tk.Tk()
+window.title("Sign in")
+
+tk.Label(window, text="Name").grid(row=0, column=0, sticky="e", padx=8, pady=8)
+user_entry = tk.Entry(window, width=20)
+user_entry.grid(row=0, column=1, padx=8, pady=8)
+
+tk.Label(window, text="Password").grid(row=1, column=0, sticky="e", padx=8, pady=8)
+password_entry = tk.Entry(window, width=20, show="*")
+password_entry.grid(row=1, column=1, padx=8, pady=8)
+
+tk.Button(window, text="Sign in", command=sign_in).grid(
+    row=2, column=0, columnspan=2, sticky="ew", padx=8, pady=8)
+
+window.mainloop()</code></pre>
+          <p class="why"><code>show="*"</code> hides the typed characters. The three branches test empty fields first, then length; a password of spaces would pass, so a real program would strip the text before testing.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">10.3</span>
+          <h3>Calculator keypad layout</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Use <code>grid</code> to build a display and 16 buttons in four rows. Each digit button adds its digit to the display. The list of keys holds <code>(text, row, column)</code> tuples.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+
+window = tk.Tk()
+window.title("Calculator")
+
+display = tk.Entry(window, justify="right", width=20)
+display.grid(row=0, column=0, columnspan=4, sticky="ew", padx=6, pady=6)
+
+keys = [
+    ("7", 1, 0), ("8", 1, 1), ("9", 1, 2), ("/", 1, 3),
+    ("4", 2, 0), ("5", 2, 1), ("6", 2, 2), ("*", 2, 3),
+    ("1", 3, 0), ("2", 3, 1), ("3", 3, 2), ("-", 3, 3),
+    ("0", 4, 0), (".", 4, 1), ("=", 4, 2), ("+", 4, 3),
+]
+
+for text, row, column in keys:
+    tk.Button(
+        window, text=text, width=4,
+        command=lambda t=text: display.insert("end", t)
+    ).grid(row=row, column=column, padx=2, pady=2)
+
+window.mainloop()</code></pre>
+          <p class="why">The default argument <code>t=text</code> in the lambda stores the current key for each button. Without it, all 16 buttons would use the last value of <code>text</code>. This is the same late-binding trap as a callback that reads a loop variable later.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">10.4</span>
+          <h3>Colour mixer</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Build three horizontal sliders for red, green and blue, each from 0 to 255. A Mix button shows the colour as a hex code such as <code>#3366cc</code> and paints a swatch with it.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+
+def mix():
+    r = red.get()
+    g = green.get()
+    b = blue.get()
+    colour = f"#{r:02x}{g:02x}{b:02x}"
+    swatch.config(bg=colour)
+    hex_label.config(text=colour)
+
+window = tk.Tk()
+window.title("Colour mixer")
+
+red = tk.Scale(window, from_=0, to=255, orient="horizontal", label="Red")
+green = tk.Scale(window, from_=0, to=255, orient="horizontal", label="Green")
+blue = tk.Scale(window, from_=0, to=255, orient="horizontal", label="Blue")
+red.grid(row=0, column=0)
+green.grid(row=1, column=0)
+blue.grid(row=2, column=0)
+
+swatch = tk.Label(window, text="", width=20, height=4, bg="#000000")
+swatch.grid(row=0, column=1, rowspan=3, padx=10)
+hex_label = tk.Label(window, text="#000000")
+hex_label.grid(row=3, column=0, columnspan=2)
+tk.Button(window, text="Mix", command=mix).grid(
+    row=4, column=0, columnspan=2, sticky="ew", padx=8, pady=8)
+
+window.mainloop()</code></pre>
+          <p class="why"><code>{r:02x}</code> prints a number in hexadecimal with two digits, so 3 becomes <code>03</code> and 204 becomes <code>cc</code>. A colour code must always have six digits, or the widget rejects it.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary10">
+      <h2 id="chapter-summary10"><span class="secnum">10.8</span>Chapter summary</h2>
+      <ul>
+        <li>A Tkinter program creates a root with <code>Tk()</code>, adds widgets, and ends with <code>mainloop()</code>.</li>
+        <li><code>Label</code> shows text, <code>Button</code> runs a function, and <code>Entry</code> holds one line of user text.</li>
+        <li><code>command=</code> takes a function without brackets. <code>bind</code> takes an event name and a function with an event parameter.</li>
+        <li><code>pack</code> stacks widgets; <code>grid</code> places them in rows and columns. Do not mix the two for the same parent.</li>
+        <li>Validate typed text with <code>try</code> and <code>float</code> before you use it, so a bad entry shows a message instead of closing the window.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 10</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

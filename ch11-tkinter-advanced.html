@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11: Advanced GUI Programming Using Tkinter — Python, Step by Step</title>
+<meta name="description" content="Draw on a canvas, animate shapes with after, add menus and dialogs, load images, open extra windows, and build a bouncing ball.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch11">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 11
+    </nav>
+
+    <p class="chapter-kicker">Chapter 11</p>
+    <h1>Advanced GUI Programming Using Tkinter</h1>
+    <p class="chapter-lede">A canvas turns a window into a drawing surface. Timers turn drawings into animation. Menus, dialogs and images turn a demo into a program. This chapter builds all four, then puts them together in a bouncing ball.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>4</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Draw lines, rectangles, ovals and text on a <code>Canvas</code>.</li>
+        <li>Animate a shape with <code>after()</code> instead of a loop that blocks the window.</li>
+        <li>Add a menu bar, message boxes and simple input dialogs.</li>
+        <li>Show an image and open a second window.</li>
+        <li>Build and test a bouncing ball animation.</li>
+      </ul>
+    </section>
+
+    <section id="s11-1">
+      <h2 id="canvas-drawing"><span class="secnum">11.1</span>Drawing on a canvas</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <code>Canvas</code> is a widget that holds shapes. Positions are in pixels, measured from the top-left corner. The x value grows to the right, and the y value grows <strong>down</strong>.</p>
+      </div>
+
+      <p>Until now every widget was a label, a button or an entry. A canvas is different: you do not give it one value. You give it a list of items, and each item is a shape at a position.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">(0, 0)<small>top-left corner</small></div>
+            <div class="arrow">x grows →</div>
+            <div class="node">(400, 0)<small>top-right corner</small></div>
+          </div>
+          <div class="flow" style="margin-top:14px">
+            <div class="node soft">(0, 300)<small>bottom-left</small></div>
+            <div class="arrow">y grows ↓</div>
+            <div class="node soft">(400, 300)<small>bottom-right</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 11.1</b> Canvas coordinates. The origin is at the top-left. A larger y value is lower on the screen.</figcaption>
+      </figure>
+
+      <p>Each <code>create</code> call returns an item id. Keep that id when you want to move or delete the shape later. You can also give items a tag, such as <code>tags="ball"</code>, and act on every item with that tag at once.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 11.1 Canvas item methods</caption>
+          <thead><tr><th>Call</th><th>Draws</th><th>Points mean</th></tr></thead>
+          <tbody>
+            <tr><td class="num">create_line(x1, y1, x2, y2)</td><td>A straight line</td><td>start and end</td></tr>
+            <tr><td class="num">create_rectangle(x1, y1, x2, y2)</td><td>A rectangle</td><td>two opposite corners</td></tr>
+            <tr><td class="num">create_oval(x1, y1, x2, y2)</td><td>An oval or circle</td><td>the box that holds it</td></tr>
+            <tr><td class="num">create_text(x, y, text="...")</td><td>One line of text</td><td>the centre of the text</td></tr>
+            <tr><td class="num">create_polygon(x1, y1, x2, y2, ...)</td><td>A closed shape</td><td>every corner, in order</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Common options are <code>fill</code> for the inside colour, <code>outline</code> for the border, <code>width</code> for the line thickness, and <code>tags</code> for a name you can use later. Colours can be names such as <code>"white"</code> or hex values such as <code>"#1b6c9e"</code>.</p>
+
+      <div class="example">
+        <div class="example-bar"> <span class="title">draw_shapes.py</span> <span class="tag">Code example</span> <span class="actions"> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>import tkinter as tk
+root = tk.Tk()
+root.title("Shapes")
+canvas = tk.Canvas(root, width=400, height=300, bg="white")
+canvas.pack()
+canvas.create_rectangle(20, 20, 140, 100,
+                        fill="#dce9f3", outline="#0e3a57", width=2)
+canvas.create_oval(180, 20, 280, 120,
+                   fill="#e8b44a", outline="#8a5a10")
+canvas.create_line(20, 150, 380, 150, fill="#1b6c9e", width=3)
+canvas.create_text(200, 250, text="Canvas 400 x 300",
+                   font=("Georgia", 16))
+root.mainloop()</code></pre>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Tkinter needs a desktop Python install. This page runs Python in a browser, without a screen, so Tkinter listings here have no Run button. Save the file and run <code>python draw_shapes.py</code> on your computer to see the window. The pure calculation examples in this chapter do run in the page.</p>
+      </div>
+    </section>
+
+    <section id="s11-2">
+      <h2 id="animation"><span class="secnum">11.2</span>Animation with after()</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>after(milliseconds, function)</code> asks the window to call <code>function</code> later. Each call draws one frame and schedules the next. The window stays responsive because your code always returns to the event loop.</p>
+      </div>
+
+      <p>A GUI program is not one long loop. It starts, then waits for events: a key, a click, or a timer. If you write <code>while True:</code> or <code>time.sleep(0.03)</code>, the window freezes. It cannot redraw, and it cannot answer a click until your loop ends. On a modern system the window may be marked as “not responding”.</p>
+
+      <p>The correct pattern is a <span class="term">frame function</span>. One call does four things: erase the old frame, compute the new position, draw the shape, and schedule the next call. Then it returns.</p>
+
+      <div class="example">
+        <div class="example-bar"> <span class="title">animation.py</span> <span class="tag">Code example</span> <span class="actions"> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>import tkinter as tk
+WIDTH = 320
+HEIGHT = 160
+SIZE = 24
+root = tk.Tk()
+canvas = tk.Canvas(root, width=WIDTH, height=HEIGHT, bg="white")
+canvas.pack()
+x = 10
+dx = 6
+def step():
+    global x, dx
+    canvas.delete("ball")                  # erase the old frame
+    x = x + dx
+    if x &gt;= WIDTH - SIZE:
+        x = WIDTH - SIZE
+        dx = -dx
+    elif x &lt;= 0:
+        x = 0
+        dx = -dx
+    canvas.create_oval(x, 60, x + SIZE, 60 + SIZE,
+                       fill="#1b6c9e", tags="ball")
+    root.after(30, step)                   # schedule the next frame
+step()
+root.mainloop()</code></pre>
+      </div>
+
+      <p>The delay of 30 milliseconds gives about 33 frames per second. A delay of 100 would look rough; a delay of 10 might use more CPU than you need. The speed of the ball comes from <code>dx</code>, not from the delay. Change <code>dx</code> to move farther per frame, and change the delay to change how often the frame is drawn.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar"> <span class="title">ball_positions.py</span> <span class="tag">Live example</span> <span class="actions"> <button class="run" type="button">▶ Run</button> <button class="reset" type="button">Reset</button> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>def ball_positions(start, speed, limit, frames):
+    """Return the x position of a ball for each frame."""
+    x = start
+    dx = speed
+    positions = []
+    for _ in range(frames):
+        x = x + dx
+        if x &gt;= limit:
+            x = limit
+            dx = -dx
+        elif x &lt;= 0:
+            x = 0
+            dx = -dx
+        positions.append(x)
+    return positions
+print(ball_positions(120, 25, 220, 8))</code></pre>
+        <div class="output"> <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div> <pre></pre> </div>
+      </div>
+
+      <p>This function is the whole animation, with the drawing removed. The positions go up, reach the limit at 220, then come back down. That list is what the canvas would draw, one item per frame. Test the motion here before you add widgets.</p>
+    </section>
+
+    <section id="s11-3">
+      <h2 id="menus-dialogs"><span class="secnum">11.3</span>Menus and dialogs</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A menu is a set of commands attached to the window. A dialog is a small window that asks one question or shows one message. Both take a function to call when the user chooses.</p>
+      </div>
+
+      <p>A menu bar has a tree shape. The root window holds the bar, the bar holds menus, and each menu holds commands. Every command has a label and a <code>command</code> function. The function runs when the user picks that item, so the function must exist before the menu is built.</p>
+
+      <div class="example">
+        <div class="example-bar"> <span class="title">menu.py</span> <span class="tag">Code example</span> <span class="actions"> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>import tkinter as tk
+from tkinter import messagebox
+root = tk.Tk()
+root.geometry("360x220")
+def show_about():
+    messagebox.showinfo("About", "Menu demo, version 1.0")
+def ask_quit():
+    if messagebox.askyesno("Quit", "Close the window?"):
+        root.destroy()
+menu_bar = tk.Menu(root)
+file_menu = tk.Menu(menu_bar, tearoff=0)
+file_menu.add_command(label="About", command=show_about)
+file_menu.add_separator()
+file_menu.add_command(label="Quit", command=ask_quit)
+menu_bar.add_cascade(label="File", menu=file_menu)
+root.config(menu=menu_bar)
+root.mainloop()</code></pre>
+      </div>
+
+      <p><code>tearoff=0</code> stops Tkinter from adding the dotted line that lets a user pull the menu off the window. Use it for a normal application. <code>root.destroy()</code> closes the window and ends <code>mainloop()</code>.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 11.2 Dialog calls and their return values</caption>
+          <thead><tr><th>Call</th><th>Shows</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="num">messagebox.showinfo(title, text)</td><td>A message with an OK button</td><td><code>"ok"</code></td></tr>
+            <tr><td class="num">messagebox.askyesno(title, text)</td><td>A question with Yes and No</td><td><code>True</code> or <code>False</code></td></tr>
+            <tr><td class="num">simpledialog.askstring(title, prompt)</td><td>A one-line text box</td><td>a string, or <code>None</code> if cancelled</td></tr>
+            <tr><td class="num">simpledialog.askinteger(title, prompt)</td><td>A whole-number box</td><td>an int, or <code>None</code> if cancelled</td></tr>
+            <tr><td class="num">filedialog.askopenfilename()</td><td>A file chooser</td><td>a path, or <code>""</code> if cancelled</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>A menu command is just a function, and a dictionary of functions is a clean way to choose one. The key is the menu label and the value is the function to call.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar"> <span class="title">dispatch.py</span> <span class="tag">Live example</span> <span class="actions"> <button class="run" type="button">▶ Run</button> <button class="reset" type="button">Reset</button> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>def to_celsius():
+    return "21.1 C"
+def to_miles():
+    return "6.2 miles"
+commands = {
+    "Celsius": to_celsius,
+    "Miles": to_miles,
+    "Quit": lambda: "window closed",
+}
+for choice in ("Celsius", "Miles", "Quit", "Help"):
+    command = commands.get(choice)
+    if command is None:
+        print(f"{choice}: no such menu item")
+    else:
+        print(f"{choice}: {command()}")</code></pre>
+        <div class="output"> <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div> <pre></pre> </div>
+      </div>
+
+      <p>The loop stands in for the user clicking menu items. Each name is looked up in the dictionary. A missing name gives <code>None</code>, so the program can report it instead of crashing. In a real menu the missing item cannot happen; the dictionary simply shows that a command table is data, and data can be tested.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Check the value from a dialog before you use it. <code>askstring</code> returns <code>None</code> when the user presses Cancel, and <code>float("")</code> raises <code>ValueError</code>. One <code>if answer is None:</code> line prevents a crash.</p>
+      </div>
+    </section>
+
+    <section id="s11-4">
+      <h2 id="images-windows"><span class="secnum">11.4</span>Images and extra windows</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>PhotoImage</code> loads an image, but the image disappears unless you keep a reference to it. Keep it in a variable on the window, not in a local variable that is thrown away.</p>
+      </div>
+
+      <p>Tkinter reads images in a few formats, including PNG and GIF. The call is <code>tk.PhotoImage(file="logo.png")</code>. The object holds the picture in memory. A label or canvas can show it, but only while the object exists.</p>
+
+      <p>A second window is a <code>Toplevel</code>. It has its own title and its own widgets. It closes with <code>destroy()</code>, and the main window stays open. Use a frame to group related widgets, and <code>grid</code> to place them in rows and columns.</p>
+
+
+      <div class="example">
+        <div class="example-bar"> <span class="title">images.py</span> <span class="tag">Code example</span> <span class="actions"> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>import tkinter as tk
+root = tk.Tk()
+root.title("Two windows")
+# Keep this reference on the window. A local name can be freed.
+root.logo = tk.PhotoImage(file="logo.png")
+label = tk.Label(root, image=root.logo)
+label.pack(padx=12, pady=12)
+def open_details():
+    second = tk.Toplevel(root)
+    second.title("Details")
+    tk.Label(second, text="A second window").pack(padx=20, pady=20)
+    tk.Button(second, text="Close", command=second.destroy).pack(pady=10)
+tk.Button(root, text="Open details", command=open_details).pack(pady=10)
+root.mainloop()</code></pre>
+      </div>
+
+      <p>Images rarely fit the space you have. Scale the picture before you show it, and keep the shape of the picture. The scale factor is the smaller of the two limits, and never more than 1, so a small image is not stretched.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar"> <span class="title">fit_image.py</span> <span class="tag">Live example</span> <span class="actions"> <button class="run" type="button">▶ Run</button> <button class="reset" type="button">Reset</button> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>def fit(width, height, max_width, max_height):
+    scale = min(max_width / width, max_height / height, 1.0)
+    return int(width * scale), int(height * scale)
+for width, height in ((800, 600), (1200, 400), (100, 50)):
+    new_width, new_height = fit(width, height, 320, 320)
+    print(f"{width} x {height} -&gt; {new_width} x {new_height}")</code></pre>
+        <div class="output"> <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div> <pre></pre> </div>
+      </div>
+
+      <p>The 800 × 600 image becomes 320 × 240, which has the same 4:3 shape. The wide image becomes 320 × 106. The small image stays 100 × 50. In Tkinter, pass the result to <code>PhotoImage(...).subsample(...)</code> or resize the pixels with another library; the arithmetic is the part you must get right.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>int()</code> cuts off the fraction. One pixel lost is harmless here. If exact sizes matter, use <code>round()</code> and check that neither side becomes 0.</p>
+      </div>
+    </section>
+
+    <section id="s11-5">
+      <h2 id="walkthrough11"><span class="secnum">11.5</span>Walkthrough: a bouncing ball</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>One frame is four steps: erase, move, bounce, draw. Then schedule the next frame. Do the arithmetic in a function so you can test it without a window.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>A ball moves across a 280-pixel canvas and bounces</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> A canvas is 280 pixels wide and 160 pixels high. The ball is 20 pixels across and starts at x = 200, moving 8 pixels per frame to the right. When it reaches a wall, it turns around. Draw the animation.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the limits</span>
+              <p>The ball is a square box with a round shape inside. Its left edge is <code>x</code>, so its right edge is <code>x + 20</code>. The right limit for <code>x</code> is <code>280 - 20 = 260</code>, not 280. If you use 280, half the ball leaves the canvas.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design one frame</span>
+              <ol>
+                <li>Delete the old ball: <code>canvas.delete("ball")</code>.</li>
+                <li>Add the speed: <code>x = x + dx</code>.</li>
+                <li>Test both walls. At a wall, put the ball on the wall and reverse <code>dx</code>.</li>
+                <li>Draw the ball at the new position, with the tag <code>ball</code>.</li>
+                <li>Call <code>after(30, step)</code>.</li>
+              </ol>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the motion</span>
+              <p>With a limit of 220, here are the first six frames. The table is the whole animation, before any Tkinter code. The ball moves only sideways in this version, so y stays at 70; a vertical speed <code>dy</code> would use the same test on the top and bottom walls.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 11.3 Six frames of the bounce</caption>
+                  <thead><tr><th>Frame</th><th>x + dx</th><th>Past a wall?</th><th>New x</th><th>y</th><th>New dx</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">208</td><td>no</td><td class="num">208</td><td class="num">70</td><td class="num">8</td></tr>
+                    <tr><td>2</td><td class="num">216</td><td>no</td><td class="num">216</td><td class="num">70</td><td class="num">8</td></tr>
+                    <tr><td>3</td><td class="num">224</td><td>yes, right</td><td class="num">220</td><td class="num">70</td><td class="num">−8</td></tr>
+                    <tr><td>4</td><td class="num">212</td><td>no</td><td class="num">212</td><td class="num">70</td><td class="num">−8</td></tr>
+                    <tr><td>5</td><td class="num">204</td><td>no</td><td class="num">204</td><td class="num">70</td><td class="num">−8</td></tr>
+                    <tr><td>6</td><td class="num">196</td><td>no</td><td class="num">196</td><td class="num">70</td><td class="num">−8</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the program</span>
+              <p>Put the state in a dictionary, so the frame function can change it without a <code>global</code> line. Use the same four steps from Step 2.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Start the ball at 0 and at the limit. Start it with a speed larger than the canvas. In each case the ball must stay on the canvas, and the direction must change once per wall. Run the position function to check the numbers.</p>
+            </li>
+          </ol>
+
+          <div class="example">
+            <div class="example-bar"> <span class="title">bouncing_ball.py — solution</span> <span class="tag">Code example</span> <span class="actions"> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>import tkinter as tk
+WIDTH = 280
+HEIGHT = 160
+SIZE = 20
+LIMIT = WIDTH - SIZE
+root = tk.Tk()
+root.title("Bouncing ball")
+canvas = tk.Canvas(root, width=WIDTH, height=HEIGHT, bg="white")
+canvas.pack()
+state = {"x": 200, "dx": 8}
+def step():
+    canvas.delete("ball")
+    x = state["x"] + state["dx"]
+    dx = state["dx"]
+    if x &gt;= LIMIT:
+        x = LIMIT
+        dx = -dx
+    elif x &lt;= 0:
+        x = 0
+        dx = -dx
+    state["x"] = x
+    state["dx"] = dx
+    canvas.create_oval(x, 70, x + SIZE, 70 + SIZE,
+                       fill="#a86412", tags="ball")
+    canvas.after(30, step)
+step()
+root.mainloop()</code></pre>
+          </div>
+
+          <div class="example" data-runnable>
+            <div class="example-bar"> <span class="title">next_x.py — the logic alone</span> <span class="tag">Live example</span> <span class="actions"> <button class="run" type="button">▶ Run</button> <button class="reset" type="button">Reset</button> <button data-copy type="button">Copy</button> </span> </div>
+<pre><code>def next_x(x, dx, limit):
+    """Return the next position and direction."""
+    x = x + dx
+    if x &gt;= limit:
+        return limit, -dx
+    if x &lt;= 0:
+        return 0, -dx
+    return x, dx
+x = 200
+dx = 8
+for frame in range(1, 7):
+    x, dx = next_x(x, dx, 220)
+    print(f"frame {frame}: x = {x:3d}, dx = {dx:3d}")</code></pre>
+            <div class="output"> <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div> <pre></pre> </div>
+      </div>
+
+          <p class="small muted">The numbers match Table 11.3 exactly. When the logic and the trace agree, the only remaining risk is the drawing code, which you test by looking at the window.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s11-6">
+      <h2 id="check-points11"><span class="secnum">11.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 11.1</span><span>Where is the point (0, 0) on a canvas, and which way does y grow?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The top-left corner. y grows downward, so a larger y value is lower on the screen.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 11.2</span><span>Why should an animation not use <code>time.sleep()</code> inside a <code>while True</code> loop?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Because the loop never returns to Tkinter's event loop. The window cannot redraw or answer clicks, so it freezes. <code>after()</code> returns control and schedules the next frame later.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 11.3</span><span>What does <code>canvas.delete("ball")</code> do, and why is it called at the start of every frame?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It removes every canvas item with the tag <code>ball</code>. Without it, each frame adds a new oval and the old ones stay, so the canvas fills with shapes.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 11.4</span><span>What does <code>messagebox.askyesno</code> return? What does <code>simpledialog.askstring</code> return when the user cancels?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>askyesno</code> returns <code>True</code> or <code>False</code>. <code>askstring</code> returns <code>None</code> on Cancel. Test for <code>None</code> before you use the text.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 11.5</span><span>Why does a <code>PhotoImage</code> need to be stored in a variable that stays alive?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The widget keeps only a link to the image object, not the pixels. If the object is freed, the image area turns empty. Store it on the window, for example <code>root.logo = tk.PhotoImage(...)</code>.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s11-7">
+      <h2 id="exercises11"><span class="secnum">11.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">11.1</span>
+          <h3>Draw a bar chart</h3>
+          <span class="difficulty"><span class="on">★</span><span>★</span><span>☆</span></span>
+        </div>
+        <p>For the values <code>[40, 90, 25, 70]</code>, compute a bar height for each value so the tallest bar fills a canvas 160 pixels high. Then draw the bars with <code>create_rectangle</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>values = [40, 90, 25, 70]
+canvas_height = 160
+largest = max(values)
+heights = []
+for value in values:
+    heights.append(int(value / largest * canvas_height))
+print("Values: ", values)
+print("Heights:", heights)
+# In tkinter, draw each bar with:
+# canvas.create_rectangle(x, canvas_height - h, x + 30, canvas_height,
+#                         fill="#1b6c9e")
+# x = x + 40</code></pre>
+          <p class="why">Divide by the largest value, so the tallest bar reaches the full height. The top of a bar is <code>canvas_height - h</code>, because y grows downward. Bars are 30 wide with a 10-pixel gap, so x moves by 40.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">11.2</span>
+          <h3>Move a square with the arrow keys</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Draw a 30 × 30 square on a 300 × 200 canvas. The arrow keys move it 10 pixels. The square must stop at the edges, never leave the canvas. Use <code>canvas.coords</code> to move the existing item.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+root = tk.Tk()
+canvas = tk.Canvas(root, width=300, height=200, bg="white")
+canvas.pack()
+box = {"x": 140, "y": 90, "step": 10}
+square = canvas.create_rectangle(140, 90, 170, 120, fill="#1b6c9e")
+def move(dx, dy):
+    x = min(max(box["x"] + dx, 0), 300 - 30)
+    y = min(max(box["y"] + dy, 0), 200 - 30)
+    box["x"] = x
+    box["y"] = y
+    canvas.coords(square, x, y, x + 30, y + 30)
+root.bind("&lt;Left&gt;", lambda event: move(-box["step"], 0))
+root.bind("&lt;Right&gt;", lambda event: move(box["step"], 0))
+root.bind("&lt;Up&gt;", lambda event: move(0, -box["step"]))
+root.bind("&lt;Down&gt;", lambda event: move(0, box["step"]))
+root.mainloop()</code></pre>
+          <p class="why"><code>min(max(value, 0), limit)</code> clamps a value into a range. The limit is 300 − 30, because the box stores the top-left corner. <code>coords</code> moves the item already on the canvas, so no delete is needed.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">11.3</span>
+          <h3>A menu-driven unit converter</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Build a window with one entry and one result label. A Convert menu offers “Kilometres to miles” and “Miles to kilometres”. Report text that is not a number, and clear the message when the input is fixed.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+root = tk.Tk()
+root.title("Converter")
+entry = tk.Entry(root)
+entry.pack(padx=12, pady=8)
+result = tk.Label(root, text="Enter a value")
+result.pack(padx=12, pady=8)
+def convert(kind):
+    try:
+        value = float(entry.get())
+    except ValueError:
+        result.config(text="Please enter a number")
+        return
+    if kind == "km":
+        result.config(text=f"{value * 0.621371:.2f} miles")
+    else:
+        result.config(text=f"{value / 0.621371:.2f} kilometres")
+menu_bar = tk.Menu(root)
+convert_menu = tk.Menu(menu_bar, tearoff=0)
+convert_menu.add_command(label="Kilometres to miles",
+                         command=lambda: convert("km"))
+convert_menu.add_command(label="Miles to kilometres",
+                         command=lambda: convert("mi"))
+menu_bar.add_cascade(label="Convert", menu=convert_menu)
+root.config(menu=menu_bar)
+root.mainloop()</code></pre>
+          <p class="why">One function handles both directions, and the menu passes the kind. The <code>try</code> block catches text that <code>float</code> cannot read. The early <code>return</code> keeps the rest of the function simple.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">11.4</span>
+          <h3>A dialog-based quiz</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Ask two questions with <code>simpledialog.askstring</code>, compare the answers without regard to case or extra spaces, then show the score in a message box. A cancelled dialog must not count as a correct answer.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import tkinter as tk
+from tkinter import messagebox, simpledialog
+root = tk.Tk()
+root.withdraw()
+questions = [
+    ("What is 7 * 8?", "56"),
+    ("What is the capital of France?", "Paris"),
+]
+score = 0
+for question, expected in questions:
+    answer = simpledialog.askstring("Quiz", question)
+    if answer is not None and answer.strip().lower() == expected.lower():
+        score += 1
+messagebox.showinfo("Result", f"You scored {score} out of {len(questions)}")
+root.destroy()</code></pre>
+          <p class="why"><code>withdraw()</code> hides the empty main window, because this program shows only dialogs. <code>answer is not None</code> must come first: if you call <code>.strip()</code> on <code>None</code>, the program stops with <code>AttributeError</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="s11-8">
+      <h2 id="chapter-summary11"><span class="secnum">11.8</span>Chapter summary</h2>
+      <ul>
+        <li>A canvas holds shapes in pixel coordinates, with the origin at the top-left and y growing downward.</li>
+        <li>Item ids and tags let you move or delete shapes after you draw them.</li>
+        <li><code>after()</code> schedules the next frame. A frame function erases, computes, draws and reschedules.</li>
+        <li>Menus and dialogs call functions. Test the values they return, including <code>None</code> from a cancelled dialog.</li>
+        <li>Keep a reference to every image, and use a <code>Toplevel</code> for a second window.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 11</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

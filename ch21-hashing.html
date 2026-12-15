@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 21: Hashing — Python, Step by Step</title>
+<meta name="description" content="Hash functions, table positions, collisions, chaining, a hash table class, linear probing, and a bucket trace.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch21">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 21
+    </nav>
+
+    <p class="chapter-kicker">Chapter 21</p>
+    <h1>Hashing</h1>
+    <p class="chapter-lede">A hash table finds a value in about one step, without sorting and without a search loop. This chapter shows how a key becomes a position, what to do when two keys want the same position, and how to build a small hash table in Python.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Turn a key into a table position with a hash function.</li>
+        <li>Explain a collision, and resolve it with chaining or linear probing.</li>
+        <li>Build a hash table class with put, get, remove and a load factor.</li>
+        <li>Trace keys into buckets, and read the trace to find a collision.</li>
+        <li>Say why Python's dictionary is fast, and when hashing is the wrong tool.</li>
+      </ul>
+    </section>
+
+    <section id="s21-1">
+      <h2 id="hash-functions"><span class="secnum">21.1</span>Hash functions and table positions</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <strong>hash function</strong> turns a key into a whole number. The number is reduced with <code>% table_size</code> to give a position. The same key must always give the same position.</p>
+      </div>
+
+      <p>A list gives fast access by index: <code>values[4]</code> goes straight to the fifth box. A hash table uses that speed for keys that are not numbers. It computes a position from the key, then stores the value there.</p>
+
+      <p>Here is a small hash function for words. It adds the character codes, then takes the remainder after division by the table size. The table has 11 slots, numbered 0 to 10.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">hash_positions.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def hash_key(key, size):
+    total = 0
+    for ch in key:
+        total += ord(ch)
+    return total % size
+
+keys = ["cat", "dog", "bird", "fish", "ant", "bee"]
+
+print(f"{'key':&lt;6}{'ord sum':&gt;8}{'position':&gt;10}")
+for key in keys:
+    total = sum(ord(ch) for ch in key)
+    print(f"{key:&lt;6}{total:&gt;8}{hash_key(key, 11):&gt;10}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>“cat” has the character codes 99, 97 and 116. Their sum is 312, and 312 % 11 is 4, so “cat” belongs in slot 4. “dog” sums to 314, which is also 6 after the remainder. The position is not the key; it is a short address for the key.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 21.1 Six keys and their positions in a table of size 11</caption>
+          <thead><tr><th>Key</th><th class="num">Character codes</th><th class="num">Sum</th><th class="num">Sum % 11</th></tr></thead>
+          <tbody>
+            <tr><td class="num">cat</td><td class="num">99 + 97 + 116</td><td class="num">312</td><td class="num">4</td></tr>
+            <tr><td class="num">dog</td><td class="num">100 + 111 + 103</td><td class="num">314</td><td class="num">6</td></tr>
+            <tr><td class="num">bird</td><td class="num">98 + 105 + 114 + 100</td><td class="num">417</td><td class="num">10</td></tr>
+            <tr><td class="num">fish</td><td class="num">102 + 105 + 115 + 104</td><td class="num">426</td><td class="num">8</td></tr>
+            <tr><td class="num">ant</td><td class="num">97 + 110 + 116</td><td class="num">323</td><td class="num">4</td></tr>
+            <tr><td class="num">bee</td><td class="num">98 + 101 + 101</td><td class="num">300</td><td class="num">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Look at the last column. “cat” and “ant” both give 4. That is a collision, and the next section handles it.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>A good hash function spreads keys over the whole table. Adding character codes is simple, but it treats anagrams alike: “cat” and “act” have the same sum. Real hash functions mix the characters, for example with multiplication and bit operations.</p>
+      </div>
+    </section>
+
+    <section id="s21-2">
+      <h2 id="collisions"><span class="secnum">21.2</span>Collisions and chaining</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Two keys can hash to the same position. This is a <strong>collision</strong>. With <strong>chaining</strong>, each slot holds a list, and colliding keys share that list.</p>
+      </div>
+
+      <p>A table of 11 slots cannot give every word its own slot. With chaining, the table is a list of buckets. Each bucket is a list of key-value pairs. A lookup hashes the key, then walks only that one bucket.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="memgrid">
+            <div><b>slot 0</b>gnu</div>
+            <div><b>slot 2</b>eel</div>
+            <div><b>slot 3</b>bee → fox</div>
+            <div><b>slot 4</b>cat → ant</div>
+            <div><b>slot 6</b>dog</div>
+            <div><b>slot 7</b>hen</div>
+            <div><b>slot 8</b>fish → owl</div>
+            <div><b>slot 10</b>bird → cow</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 21.1</b> A table of 11 buckets after 12 inserts. Four buckets hold a chain of two keys; the other seven are empty.</figcaption>
+      </figure>
+
+      <p>Insert 12 animal words, then search for four of them. The search counts how many items it checks inside the bucket. A short chain means a fast lookup.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">chaining.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def hash_key(key, size):
+    return sum(ord(ch) for ch in key) % size
+
+table = [[] for _ in range(11)]
+
+for key in ("cat", "dog", "bird", "fish", "ant", "bee",
+            "cow", "eel", "fox", "gnu", "hen", "owl"):
+    table[hash_key(key, 11)].append(key)
+
+def find(table, key):
+    index = hash_key(key, len(table))
+    checks = 0
+    for item in table[index]:
+        checks += 1
+        if item == key:
+            return index, checks
+    return None, checks
+
+for key in ("fish", "owl", "cat", "zebra"):
+    index, checks = find(table, key)
+    where = f"bucket {index}" if index is not None else "not found"
+    print(f"find {key:&gt;5}: {where}, checks {checks}")
+
+print()
+for i, bucket in enumerate(table):
+    if bucket:
+        print(f"bucket {i:&gt;2}: {bucket}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>“fish” is the first item in bucket 8, so the search checks one item. “owl” is second in the same bucket, so it checks two. “zebra” hashes to bucket 4, checks both items there, and reports “not found”.</p>
+
+      <p>The cost of a lookup is the length of one chain, not the size of the table. If the keys spread evenly, each chain is short. If many keys land in one bucket, that bucket becomes a slow list.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Never change a key after you put it in a table. The position was computed from the old key, so a lookup with the new key searches a different bucket. In Python, only immutable values such as strings and numbers can be dictionary keys.</p>
+      </div>
+    </section>
+
+    <section id="s21-3">
+      <h2 id="hash-table-class"><span class="secnum">21.3</span>A hash table class</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A hash table stores key-value pairs. <code>put</code> adds or replaces, <code>get</code> returns the value or <code>None</code>, and <code>remove</code> deletes a pair. The <strong>load factor</strong> is the number of pairs divided by the number of slots.</p>
+      </div>
+
+      <p>The class below keeps a list of buckets and a count. The private method <code>_index</code> holds the hash function, so every operation uses the same rule.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">HashTable.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class HashTable:
+    def __init__(self, size=11):
+        self.size = size
+        self.buckets = [[] for _ in range(size)]
+        self.count = 0
+
+    def _index(self, key):
+        return sum(ord(ch) for ch in key) % self.size
+
+    def put(self, key, value):
+        bucket = self.buckets[self._index(key)]
+        for pair in bucket:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        bucket.append([key, value])
+        self.count += 1
+
+    def get(self, key):
+        for k, v in self.buckets[self._index(key)]:
+            if k == key:
+                return v
+        return None
+
+    def remove(self, key):
+        bucket = self.buckets[self._index(key)]
+        for i, (k, v) in enumerate(bucket):
+            if k == key:
+                bucket.pop(i)
+                self.count -= 1
+                return True
+        return False
+
+    def load_factor(self):
+        return self.count / self.size
+
+ages = HashTable()
+ages.put("cat", 4)
+ages.put("dog", 7)
+ages.put("bird", 2)
+ages.put("fish", 1)
+ages.put("ant", 1)
+
+print("dog is", ages.get("dog"))
+print("owl is", ages.get("owl"))
+print("remove cat:", ages.remove("cat"))
+print("cat is", ages.get("cat"))
+print("pairs:", ages.count)
+print(f"load factor: {ages.load_factor():.2f}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>put</code> first looks for the key in its bucket. If the key is there, it replaces the value; otherwise it appends a new pair. That is why putting the same key twice does not create a duplicate.</p>
+
+      <p>The load factor is 4 / 11 after the removal, about 0.36. A low load factor means short chains. When the load factor passes about 0.75, a real table grows and rehashes every pair into the larger table.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Python's <code>dict</code> is a hash table written in C. It handles collisions, resizing and hashing for you. Use a dictionary in normal code; build one here to see what it does inside.</p>
+      </div>
+    </section>
+
+    <section id="s21-4">
+      <h2 id="open-addressing"><span class="secnum">21.4</span>Open addressing and linear probing</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>With <strong>open addressing</strong>, every slot holds one key. On a collision, the insert moves forward to the next free slot. This is <strong>linear probing</strong>.</p>
+      </div>
+
+      <p>Chaining adds a list to a slot. Open addressing keeps the table flat. If the slot is taken, try the next one, then the next, wrapping from the last slot back to 0.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">linear_probing.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def hash_key(key, size):
+    return sum(ord(ch) for ch in key) % size
+
+def insert(table, key):
+    size = len(table)
+    index = hash_key(key, size)
+    probes = 0
+    while table[index] is not None:
+        probes += 1
+        index = (index + 1) % size
+    table[index] = key
+    return index, probes
+
+table = [None] * 11
+keys = ["cat", "dog", "bird", "fish", "ant",
+        "bee", "cow", "eel", "fox", "hen"]
+
+for key in keys:
+    index, probes = insert(table, key)
+    print(f"{key:&gt;4} -> slot {index:&gt;2} after {probes} probe(s)")
+
+print()
+print("table:", table)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>“ant” hashes to 4, which “cat” already holds, so it moves to 5 after one probe. “fox” hashes to 3 and finds 3, 4, 5 and 6 taken, so it lands in 7 after four probes. The probes are the price of a collision.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 21.2 Chaining against linear probing</caption>
+          <thead><tr><th>Question</th><th>Chaining</th><th>Linear probing</th></tr></thead>
+          <tbody>
+            <tr><td>Where does a colliding key go?</td><td>Into the slot's list</td><td>The next free slot</td></tr>
+            <tr><td>Extra memory</td><td>One list per slot</td><td>None beyond the table</td></tr>
+            <tr><td>Lookup cost</td><td>Length of one chain</td><td>Probes until the key or an empty slot</td></tr>
+            <tr><td>Main problem</td><td>Long chains if keys cluster</td><td>Clusters of filled slots grow</td></tr>
+            <tr><td>Deletion</td><td>Remove from the list</td><td>Needs a marker, or lookups break</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Linear probing needs at least one empty slot. If the table is full, the <code>while</code> loop never finds a free slot and runs forever. Check the load factor before you insert, and grow the table when it is high.</p>
+      </div>
+
+      <p>Clusters are the weakness of linear probing. Once a run of slots fills, every new key that hashes into the run must probe past all of it. Double hashing and quadratic probing spread the probes out, at the cost of a more complex rule.</p>
+    </section>
+
+    <section id="s21-5">
+      <h2 id="walkthrough21"><span class="secnum">21.5</span>Walkthrough: insert keys and trace the buckets</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Trace the hash and the bucket before and after each insert. The trace shows exactly where a collision happens and how the chain grows.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Insert eight animal words into 11 buckets</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Insert cat, dog, bird, fish, ant, bee, cow and eel into a table of 11 buckets with chaining. Show the bucket after each insert, and report every collision.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Fix the hash rule</span>
+              <p>Add the character codes and take the remainder after division by 11. Write the rule once, in a function, so every insert uses it.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Compute each position</span>
+              <p>cat 312 → 4, dog 314 → 6, bird 417 → 10, fish 426 → 8, ant 323 → 4, bee 300 → 3, cow 329 → 10, eel 310 → 2.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the buckets</span>
+              <p>Walk the list in order. When a bucket already holds a key, the new key joins the end of that chain.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 21.3 Bucket state after each insert</caption>
+                  <thead><tr><th>Key</th><th class="num">Sum</th><th class="num">Bucket</th><th>Bucket before</th><th>Bucket after</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">cat</td><td class="num">312</td><td class="num">4</td><td>[]</td><td>[cat]</td></tr>
+                    <tr><td class="num">dog</td><td class="num">314</td><td class="num">6</td><td>[]</td><td>[dog]</td></tr>
+                    <tr><td class="num">bird</td><td class="num">417</td><td class="num">10</td><td>[]</td><td>[bird]</td></tr>
+                    <tr><td class="num">fish</td><td class="num">426</td><td class="num">8</td><td>[]</td><td>[fish]</td></tr>
+                    <tr><td class="num">ant</td><td class="num">323</td><td class="num">4</td><td>[cat]</td><td>[cat, ant]</td></tr>
+                    <tr><td class="num">bee</td><td class="num">300</td><td class="num">3</td><td>[]</td><td>[bee]</td></tr>
+                    <tr><td class="num">cow</td><td class="num">329</td><td class="num">10</td><td>[bird]</td><td>[bird, cow]</td></tr>
+                    <tr><td class="num">eel</td><td class="num">310</td><td class="num">2</td><td>[]</td><td>[eel]</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Two collisions: ant with cat, and cow with bird. Both chains have length 2, so a lookup in bucket 4 or 10 checks at most two keys.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the program</span>
+              <p>Create the table with a list comprehension, insert each key, and print the bucket after the insert. Print the non-empty buckets at the end to check the whole table.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Search for a key that is present, a key in a chain, and a key that is absent. The absent key must check its whole bucket and then report “not found”.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">bucket_trace.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def hash_key(key, size):
+    return sum(ord(ch) for ch in key) % size
+
+def insert(table, key):
+    index = hash_key(key, len(table))
+    table[index].append(key)
+    return index
+
+table = [[] for _ in range(11)]
+keys = ["cat", "dog", "bird", "fish", "ant", "bee", "cow", "eel"]
+
+for key in keys:
+    index = insert(table, key)
+    print(f"{key:&gt;4} -> bucket {index:&gt;2}: {table[index]}")
+
+print()
+for i, bucket in enumerate(table):
+    if bucket:
+        print(f"bucket {i:&gt;2}: {bucket}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Compare the printed buckets with Table 21.3. If a bucket differs, the hash rule or the insert order is wrong. Change the table size to 7 and run again: the same keys now collide in different places.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s21-6">
+      <h2 id="check-points21"><span class="secnum">21.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 21.1</span><span>Why must a hash function return the same value every time for the same key?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Because the position is computed again on every lookup. If the function gave a different position for the same key, the table would search the wrong bucket and lose the value.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 21.2</span><span>A table has 10 slots. The character codes of a key add up to 294. Which slot does the key use?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Slot 4, because 294 % 10 is 4. The remainder is always between 0 and 9, so it is a valid index.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 21.3</span><span>Two keys hash to the same slot. What is this called, and what are two ways to handle it?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It is a collision. Chaining keeps a list in the slot and adds the key to that list. Open addressing moves forward to the next free slot, as in linear probing.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 21.4</span><span>Why do real hash tables grow when the load factor passes about 0.75?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A high load factor makes chains longer and probes more frequent, so lookups slow down. Growing the table and rehashing the pairs restores short chains and few probes.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 21.5</span><span>What is clustering in linear probing, and why does it slow lookups?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Clustering is a run of neighbouring filled slots. A key that hashes anywhere in the run must probe past the whole run to find a free slot, so one collision makes the next one more likely.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s21-7">
+      <h2 id="exercises21"><span class="secnum">21.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">21.1</span>
+          <h3>Hash five words</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>char_hash(text, size)</code> that adds the character codes and returns the remainder. Print the position of cat, dog, bird, fish and ant in a table of size 11. Check the answers against Table 21.1.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def char_hash(text, size):
+    return sum(ord(ch) for ch in text) % size
+
+for word in ("cat", "dog", "bird", "fish", "ant"):
+    print(f"{word:&gt;4}: {char_hash(word, 11)}")</code></pre>
+          <p class="why">The positions are 4, 6, 10, 8 and 4. The last two words collide, which is why the next exercise looks for collisions on purpose.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">21.2</span>
+          <h3>Find the collisions</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Use the same hash function on 12 animal words in a table of size 11. Print every pair that collides. A dictionary maps each position to the first word that used it.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def char_hash(text, size):
+    return sum(ord(ch) for ch in text) % size
+
+words = ["cat", "dog", "bird", "fish", "ant", "bee",
+         "cow", "eel", "fox", "gnu", "hen", "owl"]
+
+seen = {}
+for word in words:
+    position = char_hash(word, 11)
+    if position in seen:
+        print(f"collision at {position}: {seen[position]} and {word}")
+    else:
+        seen[position] = word</code></pre>
+          <p class="why">The output shows four collisions: 4 (cat, ant), 10 (bird, cow), 3 (bee, fox) and 8 (fish, owl). The dictionary is itself a hash table, which is a neat way to test a hash function.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">21.3</span>
+          <h3>Resize and rehash</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Add a <code>resize(new_size)</code> method to the hash table class. It must collect every pair, build a new list of buckets, and put every pair back. Print the load factor before and after a resize from 5 to 11.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class HashTable:
+    def __init__(self, size=5):
+        self.size = size
+        self.buckets = [[] for _ in range(size)]
+        self.count = 0
+
+    def _index(self, key):
+        return sum(ord(ch) for ch in key) % self.size
+
+    def put(self, key, value):
+        bucket = self.buckets[self._index(key)]
+        for pair in bucket:
+            if pair[0] == key:
+                pair[1] = value
+                return
+        bucket.append([key, value])
+        self.count += 1
+
+    def get(self, key):
+        for k, v in self.buckets[self._index(key)]:
+            if k == key:
+                return v
+        return None
+
+    def resize(self, new_size):
+        pairs = [pair for bucket in self.buckets for pair in bucket]
+        self.size = new_size
+        self.buckets = [[] for _ in range(new_size)]
+        self.count = 0
+        for key, value in pairs:
+            self.put(key, value)
+
+    def load_factor(self):
+        return self.count / self.size
+
+table = HashTable(5)
+for name in ("cat", "dog", "bird", "fish", "ant", "bee"):
+    table.put(name, len(name))
+
+print("before:", table.size, round(table.load_factor(), 2))
+table.resize(11)
+print("after: ", table.size, round(table.load_factor(), 2))
+print("get bird:", table.get("bird"))</code></pre>
+          <p class="why">The load factor falls from 1.20 to 0.55. Every pair must be rehashed, because the position depends on the table size. The pairs are collected before the new table is built, or the old buckets would be lost.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">21.4</span>
+          <h3>Memoise Fibonacci with a dictionary</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>fib(n)</code> that stores each answer in a dictionary. Count the calls for <code>fib(30)</code> and compare that count with the 2,692,537 calls of the plain recursive version.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>calls = 0
+cache = {}
+
+def fib(n):
+    global calls
+    calls += 1
+    if n in cache:
+        return cache[n]
+    if n &lt; 2:
+        result = n
+    else:
+        result = fib(n - 1) + fib(n - 2)
+    cache[n] = result
+    return result
+
+print("fib(30) =", fib(30))
+print("calls:", calls)</code></pre>
+          <p class="why">The cache turns an exponential method into a linear one: 59 calls instead of millions. The dictionary lookup is the hash table from this chapter, used to avoid repeated work.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary21">
+      <h2 id="chapter-summary21"><span class="secnum">21.8</span>Chapter summary</h2>
+      <ul>
+        <li>A hash function turns a key into a position: add or mix the character codes, then take the remainder by the table size.</li>
+        <li>A collision happens when two keys share a position. Chaining keeps a list per slot; open addressing probes for a free slot.</li>
+        <li>A hash table stores key-value pairs with put, get and remove. The load factor is the number of pairs divided by the number of slots.</li>
+        <li>Keep the load factor low. Grow the table and rehash when it passes about 0.75.</li>
+        <li>Hashing gives fast lookup but no order. Use a list or a tree when you need sorted keys or range queries.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 21</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

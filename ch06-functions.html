@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6: Functions — Python, Step by Step</title>
+<meta name="description" content="Define and call functions, pass arguments, return values, scope, stepwise refinement, decimal to hex, and a calendar printer.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch06">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 6
+    </nav>
+
+    <p class="chapter-kicker">Chapter 6</p>
+    <h1>Functions</h1>
+    <p class="chapter-lede">A long program is hard to read, hard to test and hard to change. A function puts one job in one place, with a name that says what the job is. This chapter uses functions to build a number converter and a calendar.</p>
+
+    <div class="meta-row">
+      <span><strong>6</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>5</strong> exercises</span>
+      <span>about <strong>60</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Define a function with <code>def</code>, and call it by name.</li>
+        <li>Pass arguments, use default values, and return a result.</li>
+        <li>Explain local and global scope, and avoid the problems they cause.</li>
+        <li>Solve a large problem by stepwise refinement: split it into small functions.</li>
+        <li>Build a decimal-to-hex converter and a calendar printer from parts you can test.</li>
+      </ul>
+    </section>
+
+    <section id="s5-1">
+      <h2 id="defining-functions"><span class="secnum">6.1</span>Defining and calling functions</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A function is a named block of code. You <strong>define</strong> it once with <code>def</code>, and you <strong>call</strong> it as often as you need. The definition does nothing until a call runs it.</p>
+      </div>
+
+      <p>The definition has a name, a parameter list in brackets and a colon. The body is indented. A call uses the name and passes values, called <span class="term">arguments</span>.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">greet.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def greet(name):
+    print(f"Hello, {name}!")
+
+def area_of_circle(radius):
+    return radius * radius * 3.14159
+
+greet("Ada")
+greet("Guido")
+
+result = area_of_circle(2.5)
+print(f"The area is {result:.2f}")
+
+print(f"Twice the area is {2 * area_of_circle(2.5):.2f}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>greet</code> prints its result. <code>area_of_circle</code> returns its result, and the caller decides what to do with it. A function that returns a value is more flexible: you can print it, add to it, or pass it to another function.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Define a function before you call it. Python reads a file from top to bottom; at the moment of the call, the name must already exist. A call above the <code>def</code> gives <code>NameError</code>.</p>
+      </div>
+
+      <p>Function names follow the same rules as variable names, and the same convention: lower case with underscores, and a verb when the function does something, such as <code>print_month</code> or <code>is_leap</code>.</p>
+    </section>
+
+    <section id="s5-2">
+      <h2 id="parameters"><span class="secnum">6.2</span>Parameters, arguments and return values</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <strong>parameter</strong> is the name in the definition. An <strong>argument</strong> is the value in the call. Arguments are matched to parameters by position, or by name with keyword arguments.</p>
+      </div>
+
+      <p><code>def max_of_three(a, b, c)</code> has three parameters. The call <code>max_of_three(3, 9, 4)</code> has three arguments: <code>a</code> gets 3, <code>b</code> gets 9, <code>c</code> gets 4.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">max_of_three.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def max_of_three(a, b, c):
+    largest = a
+    if b &gt; largest:
+        largest = b
+    if c &gt; largest:
+        largest = c
+    return largest
+
+print(max_of_three(3, 9, 4))
+print(max_of_three(-1, -5, -3))
+
+# A function can return more than one value
+def divide(a, b):
+    if b == 0:
+        return None, None
+    return a // b, a % b
+
+quotient, remainder = divide(17, 5)
+print("17 // 5 =", quotient, " remainder", remainder)
+print("Divide by zero:", divide(5, 0))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>return</code> does two things: it sends a value back to the caller, and it ends the function immediately. Any statement after <code>return</code> in the same path never runs. A function with no <code>return</code> returns <code>None</code>, which is Python's way of saying “no value”.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 6.1 A call from the inside</caption>
+          <thead><tr><th>Moment</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr><td>Call</td><td><code>max_of_three(3, 9, 4)</code> starts a new scope for the function</td></tr>
+            <tr><td>Bind</td><td><code>a</code> = 3, <code>b</code> = 9, <code>c</code> = 4</td></tr>
+            <tr><td>Run</td><td><code>largest</code> = 3, then 9, because 9 &gt; 3</td></tr>
+            <tr><td>Test</td><td><code>c &gt; largest</code> is 4 &gt; 9: false</td></tr>
+            <tr><td>Return</td><td>9 goes back to the caller; the function's names disappear</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>The number of arguments must match the number of parameters. <code>max_of_three(1, 2)</code> raises <code>TypeError</code>. Passing the wrong type, such as a string where a number is expected, can raise <code>TypeError</code> inside the function instead.</p>
+      </div>
+    </section>
+
+    <section id="s5-3">
+      <h2 id="scope"><span class="secnum">6.3</span>Scope and default arguments</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A name created inside a function is <strong>local</strong>: it exists only while the function runs. To change an outside value, pass it in and return the new value. Do not use <code>global</code>.</p>
+      </div>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">scope.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>x = 10
+
+def show():
+    x = 99          # a new, local name
+    print("Inside show:", x)
+
+show()
+print("Outside show:", x)
+
+def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))              # uses the default exponent
+print(power(2, 10))
+print(power(exponent=3, base=2))   # keyword arguments</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The <code>x = 99</code> inside the function creates a local name. The <code>x</code> outside stays 10. This is a feature: a function cannot damage values it was not given.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Reading a global name is allowed, but writing to it is not, unless you declare <code>global</code>. That surprise causes bugs. Write <code>def bump(value): return value + 1</code> and assign the result: <code>count = bump(count)</code>.</p>
+      </div>
+
+      <p>Default parameters make a function easier to call. Put parameters with defaults after the ones without: <code>def power(base, exponent=2)</code>, not the other way round. Keyword arguments make a call readable: <code>power(exponent=3, base=2)</code> says which value is which.</p>
+    </section>
+
+    <section id="s5-4">
+      <h2 id="refinement"><span class="secnum">6.4</span>Stepwise refinement</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Do not try to write one big function. Write the main steps first, as calls to functions that do not exist yet. Then write each function. This is <strong>stepwise refinement</strong>.</p>
+      </div>
+
+      <p>Take a report that must print each student's average and grade. The top level has three jobs, so write three calls:</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">The top level first</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>def main():
+    report("Ana", 90, 92, 88)
+    report("Ben", 72, 65, 80)
+    report("Chen", 100, 96, 99)
+
+def report(name, a, b, c):
+    avg = average(a, b, c)
+    print(f"{name}: average {avg:.1f}, grade {letter_grade(avg)}")
+
+def average(a, b, c):
+    return (a + b + c) / 3
+
+def letter_grade(score):
+    if score &gt;= 90:
+        return "A"
+    if score &gt;= 80:
+        return "B"
+    if score &gt;= 70:
+        return "C"
+    if score &gt;= 60:
+        return "D"
+    return "F"
+
+main()</code></pre>
+      </div>
+
+      <p>Each function does one job and can be tested alone. <code>average(90, 92, 88)</code> returns 90.0, so the grade must be A. If the report is wrong, test the parts, not the whole program.</p>
+
+      <p>The same method solves the next two sections. The problem “print a calendar month” looks hard. Split it into: find the first weekday, find the number of days, print the header, print the grid. Four small problems, each with its own function.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">print_month<small>the main job</small></div>
+          </div>
+          <div class="flow" style="margin-top:10px">
+            <div class="node soft">is_leap<small>one year</small></div>
+            <div class="node soft">days_in_month<small>one month</small></div>
+            <div class="node soft">days_since_1800<small>a count</small></div>
+            <div class="node soft">print grid<small>layout</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 6.1</b> Stepwise refinement. The main job calls four smaller jobs. Each smaller job is easy to write and easy to test.</figcaption>
+      </figure>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Make each function answer one question. <code>is_leap(year)</code> answers yes or no. <code>days_in_month(year, month)</code> answers with a number. A function called <code>do_everything()</code> is a sign that the design is not finished.</p>
+      </div>
+    </section>
+
+    <section id="s5-5">
+      <h2 id="walkthrough5"><span class="secnum">6.5</span>Walkthrough: decimal to hexadecimal</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Refine twice. First split the job into “digits” and “digit to character”. Then handle the hard part, the characters A to F, in its own function.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Convert 1234 to hexadecimal</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Hexadecimal is base 16 and uses the digits 0 to 9 plus A to F for 10 to 15. Write a function that converts a positive whole number to a hex string. For 1234 the answer is <code>4D2</code>.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the method</span>
+              <p>Divide by 16 and take the remainder. That remainder is the last hex digit. Repeat with the quotient. The digits come out from right to left, so each new digit goes in front of the result.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Trace 1234</span>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 6.2 Decimal 1234, one digit at a time</caption>
+                  <thead><tr><th>Pass</th><th>number</th><th>number % 16</th><th>char</th><th>result so far</th><th>number // 16</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">1234</td><td class="num">2</td><td class="num">"2"</td><td class="num">"2"</td><td class="num">77</td></tr>
+                    <tr><td>2</td><td class="num">77</td><td class="num">13</td><td class="num">"D"</td><td class="num">"D2"</td><td class="num">4</td></tr>
+                    <tr><td>3</td><td class="num">4</td><td class="num">4</td><td class="num">"4"</td><td class="num">"4D2"</td><td class="num">0</td></tr>
+                    <tr><td>4</td><td class="num">0</td><td>—</td><td>—</td><td class="num">"4D2"</td><td>stop</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Refine the digit problem</span>
+              <p>The loop needs “digit value to character”. That is a second function, <code>hex_char(digit)</code>. For a digit below 10 it returns the digit as text. For 10 to 15 it returns A to F.</p>
+              <p>To get a letter, use the fact that characters have an order: <code>chr(ord("A") + digit - 10)</code>. For 13 this is <code>ord("A") + 3</code>, which is D.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the two functions</span>
+              <p>Keep the loop in <code>decimal_to_hex</code>. Keep the character rule in <code>hex_char</code>. Handle 0 separately, because the loop would return an empty string.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Test 0 → 0, 15 → F, 16 → 10, 255 → FF, 1234 → 4D2. The step from 15 to 16 is where a bad loop shows itself.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">DecimalToHex.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>def hex_char(digit):
+    """Return the character for a digit value 0 to 15."""
+    if digit &lt; 10:
+        return str(digit)
+    return chr(ord("A") + digit - 10)
+
+def decimal_to_hex(number):
+    """Return the hexadecimal text for a whole number."""
+    if number == 0:
+        return "0"
+
+    result = ""
+    while number &gt; 0:
+        digit = number % 16
+        result = hex_char(digit) + result
+        number //= 16
+    return result
+
+for value in (0, 15, 16, 1234, 4095):
+    print(value, "->", decimal_to_hex(value))
+
+# Python has the same tool built in:
+print(hex(1234))</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The docstring under each <code>def</code> is a short description. It is not required, but it helps the next reader, and <code>help(decimal_to_hex)</code> shows it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s5-6">
+      <h2 id="calendar"><span class="secnum">6.6</span>Case study: printing a calendar month</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A hard problem becomes easy after refinement. Ask what fact you need, write a function that returns that fact, then use it.</p>
+      </div>
+
+      <p>To print December 2026, the program must answer two questions: on which weekday does the month start, and how many days does it have? Everything else is layout.</p>
+
+      <ul>
+        <li><code>is_leap(year)</code> returns <code>True</code> or <code>False</code>.</li>
+        <li><code>days_in_month(year, month)</code> returns 28, 29, 30 or 31, and calls <code>is_leap</code> for February.</li>
+        <li><code>days_since_1800(year, month)</code> counts the days from 1 January 1800 to the first of the month.</li>
+        <li>1 January 1800 was a Wednesday, so the starting weekday is <code>(days + 3) % 7</code>, with Sunday as 0.</li>
+      </ul>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Why 1800? Only because it is an early year with a known weekday. Any fixed date works, as long as you know its weekday. The count is slow for far years, but it is easy to check by hand, and that matters more here.</p>
+      </div>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">PrintCalendar.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
+               "July", "August", "September", "October", "November", "December"]
+
+def is_leap(year):
+    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
+
+def days_in_month(year, month):
+    if month in (1, 3, 5, 7, 8, 10, 12):
+        return 31
+    if month in (4, 6, 9, 11):
+        return 30
+    if month == 2:
+        return 29 if is_leap(year) else 28
+    return 0
+
+def days_since_1800(year, month):
+    total = 0
+    for y in range(1800, year):
+        total += 366 if is_leap(y) else 365
+    for m in range(1, month):
+        total += days_in_month(year, m)
+    return total
+
+def print_month(year, month):
+    print(f"{MONTH_NAMES[month - 1]} {year}")
+    print("Su Mo Tu We Th Fr Sa")
+
+    start = (days_since_1800(year, month) + 3) % 7
+
+    for _ in range(start):
+        print("   ", end="")
+
+    for day in range(1, days_in_month(year, month) + 1):
+        print(f"{day:>3}", end="")
+        if (start + day) % 7 == 0:
+            print()
+
+    print()
+
+print_month(2026, 12)
+print_month(1900, 2)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Read the layout code slowly. Each cell is three characters wide: <code>f"{day:&gt;3}"</code> right-aligns the number. A leading blank day is three spaces, so the columns line up.</p>
+
+      <p>The newline test is <code>(start + day) % 7 == 0</code>. After 7, 14, 21 and 28 cells the week ends. With a start of 2, the first newline comes after day 5. Count the cells in the output: five days in the first week of December 2026.</p>
+
+      <p>February 1900 is the test that catches a careless leap-year rule. 1900 is divisible by 4 and by 100, but not by 400, so it has 28 days. The output shows 28.</p>
+    </section>
+
+    <section id="s5-7">
+      <h2 id="check-points5"><span class="secnum">6.7</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 6.1</span><span>What is the difference between a parameter and an argument?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A parameter is the name in the function definition, such as <code>radius</code>. An argument is the value in the call, such as <code>2.5</code> in <code>area_of_circle(2.5)</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 6.2</span><span>What does a function return if it has no <code>return</code> statement?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>None</code>. Calling it is still useful if it prints something or changes something outside, but there is no result to use.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 6.3</span><span>What does this print? <code>x = 5</code>, then <code>def f(): x = 3</code>, then <code>f()</code>, then <code>print(x)</code>.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It prints 5. The assignment inside <code>f</code> creates a local name that disappears when the function ends.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 6.4</span><span>Give three reasons to split a program into functions.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Reuse: call the same code many times. Testing: test one small part alone. Reading: a named function states what a block does, so the main program reads like a plan. A fourth reason is teamwork: different people can work on different functions.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 6.5</span><span>Why does <code>max_of_three(1, 2)</code> fail, and why does <code>power(2, exponent=3)</code> work?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>max_of_three</code> needs three arguments and got two, so Python raises <code>TypeError</code>. <code>power</code> has a default for <code>exponent</code>, so it can be called with one argument or with a keyword argument.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s5-8">
+      <h2 id="exercises5"><span class="secnum">6.8</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">6.1</span>
+          <h3>Sum of digits as a function</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>sum_digits(number)</code> that returns the sum of the digits of a positive whole number. Use it to print the sums for 932 and 1000000.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def sum_digits(number):
+    total = 0
+    while number &gt; 0:
+        total += number % 10
+        number //= 10
+    return total
+
+print(sum_digits(932))
+print(sum_digits(1000000))</code></pre>
+          <p class="why">The function takes a value and returns a value. It prints nothing, so you can test it from anywhere and use the result in a calculation.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">6.2</span>
+          <h3>Palindrome numbers</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>A number is a palindrome when it reads the same forwards and backwards. Write <code>reverse(number)</code> and <code>is_palindrome(number)</code>, then test 12321, 1234 and 7.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def reverse(number):
+    result = ""
+    while number &gt; 0:
+        result += str(number % 10)
+        number //= 10
+    return result
+
+def is_palindrome(number):
+    return str(number) == reverse(number)
+
+for value in (12321, 1234, 7, 1001):
+    print(value, is_palindrome(value))</code></pre>
+          <p class="why">Build the reversed text digit by digit with <code>%</code> and <code>//</code>, then compare strings. A single digit is always a palindrome. Keep the two functions separate: <code>reverse</code> is useful on its own.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">6.3</span>
+          <h3>List the prime numbers below 50</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>is_prime(number)</code> that returns <code>True</code> or <code>False</code>. Use it in a loop to print every prime below 50, ten numbers per line.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def is_prime(number):
+    if number &lt; 2:
+        return False
+    for divisor in range(2, int(number ** 0.5) + 1):
+        if number % divisor == 0:
+            return False
+    return True
+
+count = 0
+for number in range(2, 50):
+    if is_prime(number):
+        print(f"{number:&gt;3}", end="")
+        count += 1
+        if count % 10 == 0:
+            print()
+print()</code></pre>
+          <p class="why">The loop stops at the first divisor, so most numbers are tested with very few divisions. Handling <code>number &lt; 2</code> first covers 0 and 1, which are not prime, and keeps the main test simple.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">6.4</span>
+          <h3>Temperature table from a function</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>to_fahrenheit(celsius)</code>. Print a table from −10 °C to 100 °C in steps of 10, with both columns aligned.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def to_fahrenheit(celsius):
+    return celsius * 9 / 5 + 32
+
+print("   C       F")
+for celsius in range(-10, 101, 10):
+    print(f"{celsius:&gt;4}{to_fahrenheit(celsius):&gt;9.1f}")</code></pre>
+          <p class="why">The function holds the formula, so the table does not repeat it. The format <code>&gt;9.1f</code> right-aligns the number in a column nine characters wide with one decimal.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">6.5</span>
+          <h3>Check a password</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>A password is valid when it has at least 8 characters, contains only letters and digits, and has at least two digits. Write one function per rule and a function that combines them.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def has_valid_length(password):
+    return len(password) &gt;= 8
+
+def has_only_letters_and_digits(password):
+    return password.isalnum()
+
+def has_two_digits(password):
+    count = 0
+    for ch in password:
+        if ch.isdigit():
+            count += 1
+    return count &gt;= 2
+
+def is_valid_password(password):
+    return (has_valid_length(password)
+            and has_only_letters_and_digits(password)
+            and has_two_digits(password))
+
+for attempt in ("abc123", "abcdefgh", "abcd1234", "abc 1234", "a1b2c3d4"):
+    print(f"{attempt!r:&gt;12}: {is_valid_password(attempt)}")</code></pre>
+          <p class="why">One function per rule means a failing password tells you which rule failed. The combining function reads like the rule in English. <code>len</code> gives the number of characters; <code>isalnum</code> and <code>isdigit</code> test characters without writing loops.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary5">
+      <h2 id="chapter-summary5"><span class="secnum">6.9</span>Chapter summary</h2>
+      <ul>
+        <li><code>def</code> defines a function; the body runs only when the function is called.</li>
+        <li>Arguments are matched to parameters by position or by name. Defaults make some arguments optional.</li>
+        <li><code>return</code> sends a value back and ends the function. No <code>return</code> means <code>None</code>.</li>
+        <li>Names inside a function are local. Pass values in and return results out instead of changing globals.</li>
+        <li>Stepwise refinement: write the main steps as function calls, then write each function, and test each part alone.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 6</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 16: Developing Efficient Algorithms — Python, Step by Step</title>
+<meta name="description" content="Measure algorithms, read Big O growth rates, compare linear and binary search, and improve a prime finder and a duplicate check.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch16">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 16
+    </nav>
+
+    <p class="chapter-kicker">Chapter 16</p>
+    <h1>Developing Efficient Algorithms</h1>
+    <p class="chapter-lede">Two programs can give the same answer and still be very different. One finishes in a moment; the other runs for hours. This chapter shows how to measure that difference, how to describe it with Big O, and how to replace a slow method with a fast one.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Measure the work of a program by counting steps, and time it with <code>perf_counter</code>.</li>
+        <li>Read a growth rate such as O(n) or O(n²) and say what it means for a larger input.</li>
+        <li>Compare linear search with binary search on the same data.</li>
+        <li>Replace a slow prime finder with the sieve of Eratosthenes.</li>
+        <li>Improve a duplicate check from O(n²) to O(n) with a set.</li>
+      </ul>
+    </section>
+
+    <section id="s16-1">
+      <h2 id="measuring"><span class="secnum">16.1</span>Measuring an algorithm</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>An <strong>algorithm</strong> is a method for solving a problem. Its cost is the work it does as the input grows. Count the steps to compare algorithms; use a clock only to check a guess.</p>
+      </div>
+
+      <p>A program can be correct and still be too slow. The reason is usually the number of steps, not the speed of the computer. A loop that runs 100 times is cheap. A loop inside a loop over 100,000 items is not.</p>
+
+      <p>Python can time a piece of code with <code>time.perf_counter()</code>. It returns a number of seconds with a high resolution. Take one reading before the work and one after, then subtract.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">measure_loop.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import time
+
+def sum_to(n):
+    total = 0
+    for i in range(1, n + 1):
+        total += i
+    return total
+
+n = 100000
+start = time.perf_counter()
+result = sum_to(n)
+elapsed = time.perf_counter() - start
+
+print("Sum:", result)
+print("Loop passes:", n)
+print(f"Measured time: {elapsed:.4f} seconds")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The loop passes 100,000 times and the sum is 5,000,050,000. The time is a few thousandths of a second on a laptop. Your number will be different, and that is the problem with timing: it depends on the machine, the browser and what else is running.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Run the example twice. The two times differ, but the number of passes is always 100,000. A step count is stable; a time is not. Use the clock to confirm a difference, and use the count to explain it.</p>
+      </div>
+
+      <p>To count steps, add a counter where the work happens. The counter is not part of the real program; it is a measuring tool, like a ruler held next to the code.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Write the method<small>a correct program</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">Count the steps<small>for n = 10, 100, 1000</small></div>
+            <div class="arrow">→</div>
+            <div class="node">Name the growth<small>O(n), O(n²), O(log n)</small></div>
+            <div class="arrow">→</div>
+            <div class="node soft">Choose the better method</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 16.1</b> A practical order for this work. Correct first, measured second, improved third.</figcaption>
+      </figure>
+    </section>
+
+    <section id="s16-2">
+      <h2 id="growth"><span class="secnum">16.2</span>Growth rates and Big O</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Big O describes how the work grows. O(n) means the work is proportional to the input size. O(n²) means it grows with the square. Constants are dropped, because the shape matters more than a fixed factor.</p>
+      </div>
+
+      <p>Suppose a method does <code>3n + 5</code> steps. For large n, the 3n part dominates, so we write O(n). Suppose another does <code>n² + 100n</code>. For n = 1000 the square is 1,000,000 and the rest is 100,000, so the square dominates: O(n²).</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 16.1 Work at three input sizes</caption>
+          <thead><tr><th>Growth</th><th class="num">n = 10</th><th class="num">n = 100</th><th class="num">n = 1000</th></tr></thead>
+          <tbody>
+            <tr><td>O(1) constant</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
+            <tr><td>O(log n) logarithmic</td><td class="num">3.3</td><td class="num">6.6</td><td class="num">10.0</td></tr>
+            <tr><td>O(n) linear</td><td class="num">10</td><td class="num">100</td><td class="num">1,000</td></tr>
+            <tr><td>O(n log n)</td><td class="num">33</td><td class="num">664</td><td class="num">9,966</td></tr>
+            <tr><td>O(n²) quadratic</td><td class="num">100</td><td class="num">10,000</td><td class="num">1,000,000</td></tr>
+            <tr><td>O(2ⁿ) exponential</td><td class="num">1,024</td><td class="num">1.3 × 10³⁰</td><td class="num">1.1 × 10³⁰¹</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Read the last row again. At n = 100, an exponential method needs more steps than there are atoms in a person. No faster computer helps, because the growth is the problem, not the machine.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">growth_table.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import math
+
+print(f"{'n':&gt;6}{'log2 n':&gt;10}{'n log2 n':&gt;12}{'n**2':&gt;12}")
+for n in (10, 100, 1000):
+    print(f"{n:&gt;6}{math.log2(n):&gt;10.1f}{n * math.log2(n):&gt;12.0f}{n ** 2:&gt;12}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The table is small, but it shows the shape. From n = 10 to n = 1000, the linear column grows 100 times, the n log n column grows about 300 times, and the square column grows 10,000 times. Each step up in the growth rate makes the gap wider.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Big O hides constants. An O(n) method with a large constant can lose to an O(n²) method on a small input. The rule is about large inputs. Measure before you rewrite working code.</p>
+      </div>
+    </section>
+
+    <section id="s16-3">
+      <h2 id="searches"><span class="secnum">16.3</span>Comparing searches</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Linear search checks items one by one: O(n). Binary search halves a sorted range each time: O(log n). For 1,000 items that is 1,000 checks against about 10.</p>
+      </div>
+
+      <p>Chapter 7 showed both searches. Here we count their comparisons on the same list, so the difference is visible as a number, not a feeling.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">search_counts.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def linear_search(values, key):
+    comparisons = 0
+    for value in values:
+        comparisons += 1
+        if value == key:
+            return comparisons
+    return comparisons
+
+def binary_search(values, key):
+    low, high = 0, len(values) - 1
+    comparisons = 0
+    while low &lt;= high:
+        mid = (low + high) // 2
+        comparisons += 1
+        if values[mid] == key:
+            return comparisons
+        elif values[mid] &lt; key:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return comparisons
+
+numbers = list(range(0, 2000, 2))   # 1000 even numbers
+print("Items:", len(numbers))
+for key in (0, 998, 1998, 1999):
+    print(f"key {key:&gt;4}: linear {linear_search(numbers, key):&gt;4}, binary {binary_search(numbers, key):&gt;2}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The first key is at the front, so linear search needs one check and binary search needs nine. That is the small-input case where the simple method wins. For the last key, linear search needs 1,000 checks and binary search needs 10. For a missing key, both do their worst case: 1,000 against 10.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 16.2 Comparisons in the worst case</caption>
+          <thead><tr><th>Items</th><th class="num">Linear search</th><th class="num">Binary search</th></tr></thead>
+          <tbody>
+            <tr><td class="num">10</td><td class="num">10</td><td class="num">4</td></tr>
+            <tr><td class="num">100</td><td class="num">100</td><td class="num">7</td></tr>
+            <tr><td class="num">1,000</td><td class="num">1,000</td><td class="num">10</td></tr>
+            <tr><td class="num">1,000,000</td><td class="num">1,000,000</td><td class="num">20</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Each doubling of the list adds one comparison to binary search. That is what O(log n) means in practice. The price is that the list must stay sorted, and sorting costs work of its own.</p>
+    </section>
+
+    <section id="s16-4">
+      <h2 id="primes"><span class="secnum">16.4</span>Case study: prime numbers</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A better algorithm can change the growth rate, not just the constant. Trial division tests each number alone. The sieve marks multiples once and reuses that work.</p>
+      </div>
+
+      <p>To list every prime below 2,000, one method tests each number with divisors up to its square root. Another builds a table of flags and crosses out multiples of each prime it finds. Both give the same list. The work is very different.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">primes.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def primes_by_division(limit):
+    primes = []
+    divisions = 0
+    for n in range(2, limit):
+        is_prime = True
+        d = 2
+        while d * d &lt;= n:
+            divisions += 1
+            if n % d == 0:
+                is_prime = False
+                break
+            d += 1
+        if is_prime:
+            primes.append(n)
+    return primes, divisions
+
+def primes_by_sieve(limit):
+    is_prime = [True] * limit
+    is_prime[0] = is_prime[1] = False
+    marks = 0
+    for n in range(2, int(limit ** 0.5) + 1):
+        if is_prime[n]:
+            for multiple in range(n * n, limit, n):
+                marks += 1
+                is_prime[multiple] = False
+    return [n for n in range(limit) if is_prime[n]], marks
+
+limit = 2000
+a, divisions = primes_by_division(limit)
+b, marks = primes_by_sieve(limit)
+
+print("Primes below", limit, ":", len(a))
+print("Same answer:", a == b)
+print("Trial division checks:", divisions)
+print("Sieve markings:", marks)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Both methods find 303 primes. Trial division makes 13,397 checks. The sieve makes 3,004 markings. The sieve also does not test the same composite twice, which is why it wins as the limit grows.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 16.3 The same answer, different work</caption>
+          <thead><tr><th>Method</th><th>Idea</th><th>Growth</th><th class="num">Checks at 2,000</th></tr></thead>
+          <tbody>
+            <tr><td>Trial division</td><td>Test each number alone</td><td>about O(n √n)</td><td class="num">13,397</td></tr>
+            <tr><td>Sieve</td><td>Cross out multiples</td><td>O(n log log n)</td><td class="num">3,004</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The sieve uses a list of flags, one per number. That is extra memory. An efficient algorithm often trades memory for time, and you must decide if the trade is acceptable.</p>
+      </div>
+    </section>
+
+    <section id="s16-5">
+      <h2 id="walkthrough16"><span class="secnum">16.5</span>Walkthrough: measure two algorithms on the same input</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Compare methods on the same data, count the same kind of step, and grow the input. A count that doubles when n doubles is linear. A count that quadruples is quadratic.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Does a list contain a duplicate value?</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> A list holds 200 numbers. Decide whether any value appears twice. Write two methods, count their comparisons, and explain the difference.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Write the simple method</span>
+              <p>Compare every pair. For each position <code>i</code>, compare it with every later position <code>j</code>. Stop at the first equal pair. This is correct and easy to read.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Count the pairs</span>
+              <p>For n items the pairs are <code>n(n − 1) / 2</code>. At n = 200 that is 19,900 comparisons. Double n to 400 and the count becomes 79,800, about four times larger. The growth is O(n²).</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Use a set</span>
+              <p>Keep the values already seen in a set. For each value, test membership. A set lookup is about one step, so the loop does n lookups. The growth is O(n).</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 16.4 Pair checks against set checks</caption>
+                  <thead><tr><th>n</th><th class="num">Pair checks</th><th class="num">Set checks</th><th class="num">Ratio</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">50</td><td class="num">1,225</td><td class="num">50</td><td class="num">24.5</td></tr>
+                    <tr><td class="num">100</td><td class="num">4,950</td><td class="num">100</td><td class="num">49.5</td></tr>
+                    <tr><td class="num">200</td><td class="num">19,900</td><td class="num">200</td><td class="num">99.5</td></tr>
+                    <tr><td class="num">400</td><td class="num">79,800</td><td class="num">400</td><td class="num">199.5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Measure both</span>
+              <p>Time each method on the same 200 values. The counts are exact; the times are approximate. In the run on this page the pair version took about 0.0007 seconds and the set version about 0.00001 seconds. Your times will differ, but the gap will stay large.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Check the answer</span>
+              <p>Both methods must agree. Test a list with a duplicate and a list without one. A faster method that gives a different answer is not an improvement.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">duplicates.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>import random
+import time
+
+def has_duplicate_pairs(values):
+    checks = 0
+    for i in range(len(values)):
+        for j in range(i + 1, len(values)):
+            checks += 1
+            if values[i] == values[j]:
+                return True, checks
+    return False, checks
+
+def has_duplicate_set(values):
+    checks = 0
+    seen = set()
+    for value in values:
+        checks += 1
+        if value in seen:
+            return True, checks
+        seen.add(value)
+    return False, checks
+
+random.seed(3)
+values = list(range(1, 201))     # 200 different values
+random.shuffle(values)
+
+start = time.perf_counter()
+found_pairs, pair_checks = has_duplicate_pairs(values)
+pairs_time = time.perf_counter() - start
+
+start = time.perf_counter()
+found_set, set_checks = has_duplicate_set(values)
+set_time = time.perf_counter() - start
+
+print("Duplicate found:", found_pairs, found_set)
+print("Pair checks:", pair_checks)
+print("Set checks: ", set_checks)
+print(f"Pair time: {pairs_time:.6f} s")
+print(f"Set time:  {set_time:.6f} s")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The list has no duplicates, so both methods do their full work: 19,900 pair checks against 200 set checks. Add a repeated value to see both methods stop early.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s16-6">
+      <h2 id="check-points16"><span class="secnum">16.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 16.1</span><span>What does O(n) mean in plain words?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The work grows in proportion to the input size. If the input doubles, the work about doubles. A method that does <code>5n + 20</code> steps is O(n).</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 16.2</span><span>Why count steps instead of measuring seconds?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A time depends on the machine, the language and the current load. A step count depends only on the algorithm and the input size, so two methods can be compared fairly.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 16.3</span><span>A loop over n items contains another loop over n items. How many passes, and what is the growth?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>About n² passes, so the growth is O(n²). If the inner loop starts after the outer index, the count is n(n − 1) / 2, which is still O(n²).</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 16.4</span><span>About how many comparisons does binary search need on 1,000,000 sorted items?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>About 20, because 2²⁰ is about 1,000,000. Each comparison removes half of the remaining range.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 16.5</span><span>Why is an O(2ⁿ) method useless for n = 100, even on a fast computer?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>2¹⁰⁰ is about 1.3 × 10³⁰ steps. At a billion steps per second that is more than 10²¹ seconds, which is far longer than the age of the universe. The growth, not the machine, sets the limit.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s16-7">
+      <h2 id="exercises16"><span class="secnum">16.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">16.1</span>
+          <h3>Count the passes in a loop</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>count_passes(n)</code> that returns how many times its loop runs. Print the result for 10, 100 and 1,000, then state the growth rate.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def count_passes(n):
+    count = 0
+    for i in range(n):
+        count += 1
+    return count
+
+for n in (10, 100, 1000):
+    print(n, count_passes(n))</code></pre>
+          <p class="why">The count equals n, so the growth is O(n). The counter is a measuring tool here; a real program would not need it.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">16.2</span>
+          <h3>Find a duplicate with a set</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>has_duplicate(values)</code> that returns <code>True</code> or <code>False</code> in one pass, using a set. Test <code>[3, 8, 3, 1]</code> and <code>[3, 8, 1]</code>. Explain why the method is O(n).</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def has_duplicate(values):
+    seen = set()
+    for value in values:
+        if value in seen:
+            return True
+        seen.add(value)
+    return False
+
+print(has_duplicate([3, 8, 3, 1]))
+print(has_duplicate([3, 8, 1]))</code></pre>
+          <p class="why">The loop runs once per value, and a set membership test is about one step, so the work grows with n. The set uses extra memory for the values already seen.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">16.3</span>
+          <h3>Sum a series</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Compute 1 + 1/2 + 1/3 + … + 1/1000. Count the terms and print the sum with four decimals. What is the growth rate of the loop?</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>total = 0.0
+terms = 0
+for i in range(1, 1001):
+    total += 1 / i
+    terms += 1
+
+print(f"Sum: {total:.4f}")
+print("Terms:", terms)</code></pre>
+          <p class="why">The sum is 7.4855 and there are 1,000 terms. One pass per term means O(n). The series grows very slowly, but the loop still does n additions.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">16.4</span>
+          <h3>Print a growth table</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Print a table for n = 1 to 10 with columns for n, n² and 2ⁿ. Use f-strings to align the columns. At which n does 2ⁿ pass n²?</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>print(f"{'n':&gt;4}{'n**2':&gt;8}{'2**n':&gt;10}")
+for n in range(1, 11):
+    print(f"{n:&gt;4}{n ** 2:&gt;8}{2 ** n:&gt;10}")</code></pre>
+          <p class="why">At n = 4 both are 16. From n = 5 the power is larger: 32 against 25. The exponential column soon leaves the square column far behind, which is why exponential methods do not scale.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary16">
+      <h2 id="chapter-summary16"><span class="secnum">16.8</span>Chapter summary</h2>
+      <ul>
+        <li>An algorithm's cost is the work it does as the input grows. Count steps to compare methods.</li>
+        <li>Big O keeps the dominant term and drops constants: O(n), O(n log n), O(n²), O(2ⁿ).</li>
+        <li>Linear search is O(n); binary search is O(log n) and needs a sorted list.</li>
+        <li>A better algorithm can change the growth rate. The sieve beats trial division by reusing work.</li>
+        <li>Measure on the same data, check that both methods agree, and grow the input to see the shape.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 16</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

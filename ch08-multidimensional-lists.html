@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8: Multidimensional Lists — Python, Step by Step</title>
+<meta name="description" content="Work with tables of values: create two-dimensional lists, walk rows and columns, add and transpose matrices, grade a test, and find the row with the largest sum.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch08">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 8
+    </nav>
+
+    <p class="chapter-kicker">Chapter 8</p>
+    <h1>Multidimensional Lists</h1>
+    <p class="chapter-lede">A list holds one row of values. A list of lists holds a table: rows, columns and cells. This chapter shows how to build a table, walk through it, change one cell, and solve problems such as grading a test.</p>
+
+    <div class="meta-row">
+      <span><strong>6</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>60</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Create a two-dimensional list and read or change one value by row and column.</li>
+        <li>Use nested loops to compute row totals, column totals and formatted tables.</li>
+        <li>Add matrices, find the largest value and transpose a table.</li>
+        <li>Pass a table to a function, and copy it so the caller's data stays safe.</li>
+        <li>Score a multiple-choice test and find the row with the largest sum.</li>
+      </ul>
+    </section>
+
+    <section id="s8-1">
+      <h2 id="creating-tables"><span class="secnum">8.1</span>Creating and processing a two-dimensional list</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A two-dimensional list is a list whose items are lists. The outer list holds the rows. Each inner list holds one row of values. Two indexes reach one value: <code>table[row][column]</code>.</p>
+      </div>
+
+      <p>A table of student scores has one row per student and one column per test. Write the rows as separate lists, then put them inside square brackets:</p>
+
+<pre><code>scores = [
+    [72, 85, 91, 66],     # row 0, student 1
+    [88, 79, 94, 90],     # row 1, student 2
+    [65, 70, 58, 81],     # row 2, student 3
+]</code></pre>
+
+      <p>This table has three rows and four columns. <code>len(scores)</code> is the number of rows. <code>len(scores[0])</code> is the number of values in the first row, which is the number of columns. The cell in row 1, column 2 is <code>scores[1][2]</code>, which is 94.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">table_basics.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>scores = [
+    [72, 85, 91, 66],
+    [88, 79, 94, 90],
+    [65, 70, 58, 81],
+]
+
+print("Rows:", len(scores))
+print("Columns:", len(scores[0]))
+print("First row:", scores[0])
+print("Value at row 1, column 2:", scores[1][2])
+print("Last value:", scores[-1][-1])
+
+scores[2][0] = 75          # change one cell
+print("Row 2 now:", scores[2])
+
+print("All rows:")
+for row in scores:
+    print(row)
+
+# The wrong way to make an empty table
+grid = [[0] * 3] * 2
+grid[0][0] = 9
+print("Shared rows:", grid)
+
+# The right way: build each row separately
+safe = [[0] * 3 for _ in range(2)]
+safe[0][0] = 9
+print("Separate rows:", safe)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The last two blocks show a trap. <code>[[0] * 3] * 2</code> makes one list and puts the same list in the table twice. Both rows are one object, so changing a cell in row 0 also changes row 1. The comprehension builds a new row of three zeros for each row, so the rows are separate.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="memgrid">
+            <div><b>scores[0]</b>72 85 91 66</div>
+            <div><b>scores[1]</b>88 79 94 90</div>
+            <div><b>scores[2]</b>65 70 58 81</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 8.1</b> A table is a list of rows. Each row is its own list, so each row can hold a different number of values.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 8.1 Reading a table</caption>
+          <thead><tr><th>Expression</th><th>Meaning</th><th>Value for the scores table</th></tr></thead>
+          <tbody>
+            <tr><td class="num">len(scores)</td><td>Number of rows</td><td class="num">3</td></tr>
+            <tr><td class="num">len(scores[0])</td><td>Number of columns</td><td class="num">4</td></tr>
+            <tr><td class="num">scores[1]</td><td>Row at index 1</td><td class="num">[88, 79, 94, 90]</td></tr>
+            <tr><td class="num">scores[1][2]</td><td>Row 1, column 2</td><td class="num">94</td></tr>
+            <tr><td class="num">scores[-1][-1]</td><td>Last row, last column</td><td class="num">81</td></tr>
+            <tr><td class="num">scores[0][:2]</td><td>First two cells of row 0</td><td class="num">[72, 85]</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>A table made with <code>[[0] * 3] * 2</code> has two names for one row. Change one cell and every row changes. Build rows with a comprehension, or append a new <code>[0] * 3</code> in a loop.</p>
+      </div>
+    </section>
+
+    <section id="s8-2">
+      <h2 id="walking-tables"><span class="secnum">8.2</span>Walking rows and columns with nested loops</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Use one loop for the rows and one loop inside it for the cells of that row. The outer loop runs once per row; the inner loop runs completely for each row.</p>
+      </div>
+
+      <p>To total each row, keep the total inside the outer loop and add every cell of that row. To total each column, swap the order: visit every row for a fixed column.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">row_and_column_totals.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>scores = [
+    [72, 85, 91, 66],
+    [88, 79, 94, 90],
+    [65, 70, 58, 81],
+]
+
+print("Student  Total  Average")
+for i in range(len(scores)):
+    total = 0
+    for j in range(len(scores[i])):
+        total += scores[i][j]
+    print(f"{i + 1:&gt;7}{total:&gt;7}{total / len(scores[i]):&gt;9.1f}")
+
+print()
+
+column_totals = [0] * len(scores[0])
+for row in scores:
+    for j in range(len(row)):
+        column_totals[j] += row[j]
+
+print("Column totals:", column_totals)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The output shows totals of 314, 351 and 274, and averages of 78.5, 87.8 and 68.5. The column totals are 225, 234, 243 and 237. Add the three row totals: 314 + 351 + 274 = 939. Add the four column totals: 225 + 234 + 243 + 237 = 939. The two sums must agree, because both count every cell once.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">row 0<small>cell 0, 1, 2, 3</small></div>
+            <div class="arrow">→</div>
+            <div class="node">row 1<small>cell 0, 1, 2, 3</small></div>
+            <div class="arrow">→</div>
+            <div class="node">row 2<small>cell 0, 1, 2, 3</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 8.2</b> Row by row, cell by cell. The inner loop finishes a row before the outer loop moves to the next one.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 8.2 Row totals and averages for the scores table</caption>
+          <thead><tr><th>Row</th><th>Values</th><th>Total</th><th>Average</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td class="num">72 85 91 66</td><td class="num">314</td><td class="num">78.5</td></tr>
+            <tr><td>1</td><td class="num">88 79 94 90</td><td class="num">351</td><td class="num">87.8</td></tr>
+            <tr><td>2</td><td class="num">65 70 58 81</td><td class="num">274</td><td class="num">68.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The column loop uses <code>for row in scores</code> and then <code>row[j]</code>. That works because the table is a list of row lists. If the rows have different lengths, use <code>len(row)</code> inside the inner loop, never a fixed count of columns.</p>
+      </div>
+    </section>
+
+    <section id="s8-3">
+      <h2 id="table-operations"><span class="secnum">8.3</span>Operations on tables</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Most table operations build a new table. Start with an empty list, add one new row per pass, and return the result. Do not change the two input tables.</p>
+      </div>
+
+      <p>Addition of two matrices needs cells with the same positions. The result is a new table with the same shape. The transpose of a table swaps rows and columns: row 2 becomes column 2.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">table_operations.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>a = [[1, 2, 3], [4, 5, 6]]
+b = [[7, 8, 9], [10, 11, 12]]
+
+# Add two tables cell by cell
+c = []
+for i in range(len(a)):
+    row = []
+    for j in range(len(a[i])):
+        row.append(a[i][j] + b[i][j])
+    c.append(row)
+
+print("A + B =", c)
+print("Largest value in A:", max(max(row) for row in a))
+
+# Transpose: rows become columns
+transpose = []
+for j in range(len(a[0])):
+    column = []
+    for i in range(len(a)):
+        column.append(a[i][j])
+    transpose.append(column)
+
+print("Transpose of A:", transpose)
+
+# A ragged table: the rows have different lengths
+ragged = [[1, 2], [3, 4, 5], [6]]
+print("Row lengths:", [len(row) for row in ragged])
+print("Total items:", sum(len(row) for row in ragged))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The sum table is <code>[[8, 10, 12], [14, 16, 18]]</code>. The transpose of the 2 × 3 table is a 3 × 2 table: <code>[[1, 4], [2, 5], [3, 6]]</code>. Check one cell: the original <code>a[1][0]</code> is 4, and the transpose cell <code>[0][1]</code> is also 4.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 8.3 Table operations at a glance</caption>
+          <thead><tr><th>Operation</th><th>Code idea</th><th>Result shape</th></tr></thead>
+          <tbody>
+            <tr><td>Add</td><td class="num">a[i][j] + b[i][j]</td><td>same as the inputs</td></tr>
+            <tr><td>Transpose</td><td class="num">new[j][i] = old[i][j]</td><td>rows and columns swapped</td></tr>
+            <tr><td>Largest value</td><td class="num">max(max(row) for row in a)</td><td>one number</td></tr>
+            <tr><td>Row total</td><td class="num">sum(row)</td><td>one number per row</td></tr>
+            <tr><td>Column total</td><td class="num">total[j] += row[j]</td><td>one number per column</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Before you add two tables, check that they have the same shape. <code>a[i][j] + b[i][j]</code> fails with <code>IndexError</code> when one table has fewer columns. Compare <code>len(a)</code> with <code>len(b)</code>, and <code>len(a[0])</code> with <code>len(b[0])</code>.</p>
+      </div>
+
+      <p>The last lines show a <span class="term">ragged</span> table, where rows have different lengths: 2, 3 and 1 items. The total is 6. Rows do not need the same length, but column totals need care with a ragged table, because some rows have no cell in that column.</p>
+    </section>
+
+    <section id="s8-4">
+      <h2 id="tables-in-functions"><span class="secnum">8.4</span>Passing two-dimensional lists to functions</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A table argument is a reference, like a list argument. A function that assigns a cell changes the caller's table. To work on a copy, copy every row, not just the outer list.</p>
+      </div>
+
+      <p>A function that only reads a table is safe. A function that writes to a cell is not, unless you say so in its name. Here are three small functions with different effects:</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">Three functions, three effects</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>def table_sum(table):
+    """Read only: returns the total of all cells."""
+    total = 0
+    for row in table:
+        for value in row:
+            total += value
+    return total
+
+def add_bonus(table):
+    """Writes one cell in the caller's table."""
+    table[0][0] += 5
+
+def copy_table(table):
+    """Returns a new table with new rows."""
+    return [row[:] for row in table]</code></pre>
+      </div>
+
+      <p>Call them in order on <code>t = [[1, 2], [3, 4]]</code>. <code>table_sum(t)</code> returns 10. <code>copy = copy_table(t)</code> makes a new table. <code>add_bonus(copy)</code> changes only the copy, so <code>t</code> is still <code>[[1, 2], [3, 4]]</code> and the copy is <code>[[6, 2], [3, 4]]</code>.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 8.4 What each function changes</caption>
+          <thead><tr><th>Function</th><th>Changes the caller's table?</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td class="num">table_sum(t)</td><td>No</td><td>the total</td></tr>
+            <tr><td class="num">add_bonus(t)</td><td>Yes, cell [0][0]</td><td><code>None</code></td></tr>
+            <tr><td class="num">copy_table(t)</td><td>No</td><td>a new table</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p><code>table[:]</code> copies only the outer list. The rows are still shared, so <code>copy[0][0] = 9</code> also changes <code>table[0][0]</code>. Use <code>[row[:] for row in table]</code> for a true copy of a table.</p>
+      </div>
+    </section>
+
+    <section id="s8-5">
+      <h2 id="grading-tests"><span class="secnum">8.5</span>Case study: grading a multiple-choice test</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>When one list is the answer key and each row is a student, the cell <code>students[i][j]</code> is compared with <code>answers[j]</code>. Both indexes must move through the same question number.</p>
+      </div>
+
+      <p>A test has eight questions. The key is a list of eight letters. Each student's answers are one row of eight letters. The score is the number of cells that match the key.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">GradeTest.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>answers = ["A", "C", "B", "D", "A", "B", "C", "A"]
+
+students = [
+    ["A", "C", "B", "D", "A", "B", "C", "A"],
+    ["B", "C", "B", "A", "A", "B", "C", "A"],
+    ["A", "B", "B", "D", "C", "B", "C", "A"],
+    ["A", "C", "B", "D", "A", "A", "C", "B"],
+]
+
+scores = []
+for i in range(len(students)):
+    correct = 0
+    for j in range(len(answers)):
+        if students[i][j] == answers[j]:
+            correct += 1
+    scores.append(correct)
+
+print("Scores:", scores)
+
+best = max(scores)
+print("Best score:", best)
+print("Best students:", [i + 1 for i in range(len(scores)) if scores[i] == best])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Student 1 copied the key exactly and scores 8. Students 2, 3 and 4 each score 6. The list <code>[i + 1 for i in range(len(scores)) if scores[i] == best]</code> finds every student with the best score; the <code>+ 1</code> turns the index into a student number for the reader.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 8.5 Cell by cell for student 2 (row index 1)</caption>
+          <thead><tr><th>Question</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+          <tbody>
+            <tr><td>Key</td><td class="num">A</td><td class="num">C</td><td class="num">B</td><td class="num">D</td><td class="num">A</td><td class="num">B</td><td class="num">C</td><td class="num">A</td></tr>
+            <tr><td>Student 2</td><td class="num">B</td><td class="num">C</td><td class="num">B</td><td class="num">A</td><td class="num">A</td><td class="num">B</td><td class="num">C</td><td class="num">A</td></tr>
+            <tr><td>Match</td><td class="num">–</td><td class="num">✓</td><td class="num">✓</td><td class="num">–</td><td class="num">✓</td><td class="num">✓</td><td class="num">✓</td><td class="num">✓</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The two lists can change independently. Add a student by adding a row; add a question by adding one letter to the key and one letter to every row. The loop reads the lengths, so it needs no other change.</p>
+      </div>
+    </section>
+
+    <section id="s8-6">
+      <h2 id="walkthrough8"><span class="secnum">8.6</span>Walkthrough: find the row with the largest sum</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Keep the best answer so far in a variable. Compare each new row with it, and replace it only when the new row is larger. Do not sort the rows; one pass is enough.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Which row of this table has the largest sum?</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> The table below has four rows and three columns. Report the index of the row with the largest total and the total itself. If two rows tie, report the first one.</p>
+
+          <div class="trace-wrap">
+            <table class="trace-table">
+              <caption>Table 8.6 The input table</caption>
+              <thead><tr><th>Row</th><th>Values</th><th>Sum</th></tr></thead>
+              <tbody>
+                <tr><td class="num">0</td><td class="num">4 8 2</td><td class="num">14</td></tr>
+                <tr><td class="num">1</td><td class="num">9 1 7</td><td class="num">17</td></tr>
+                <tr><td class="num">2</td><td class="num">3 6 5</td><td class="num">14</td></tr>
+                <tr><td class="num">3</td><td class="num">12 0 4</td><td class="num">16</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the problem</span>
+              <p>One row wins. The answer has two parts: an index and a sum. The program must visit every row once, because a later row can always be larger.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design the steps</span>
+              <ol>
+                <li>Take row 0 as the best row so far.</li>
+                <li>For each later row, compute its sum.</li>
+                <li>If the sum is larger than the best, remember this row and this sum.</li>
+                <li>Print the remembered index and sum.</li>
+              </ol>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace by hand</span>
+              <p>Write the two remembered values after every pass. This is how you check the loop without running it.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 8.7 Trace of the largest-row loop</caption>
+                  <thead><tr><th>Pass</th><th>Row</th><th>Sum</th><th>Largest so far</th><th>Best index</th><th>Action</th></tr></thead>
+                  <tbody>
+                    <tr><td>start</td><td>0</td><td class="num">14</td><td class="num">14</td><td class="num">0</td><td>initial choice</td></tr>
+                    <tr><td>1</td><td>1</td><td class="num">17</td><td class="num">17</td><td class="num">1</td><td>17 &gt; 14, so replace</td></tr>
+                    <tr><td>2</td><td>2</td><td class="num">14</td><td class="num">17</td><td class="num">1</td><td>not larger, keep</td></tr>
+                    <tr><td>3</td><td>3</td><td class="num">16</td><td class="num">17</td><td class="num">1</td><td>not larger, keep</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the program</span>
+              <p>Start from row 0 outside the loop, then loop from row 1. Use <code>sum(row)</code> for the total; the table holds numbers, so the built-in works.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Test a table with one row. Test a table where the first row wins. Test a tie: the first row must stay. Change row 2 to <code>[9, 1, 7]</code> and the answer must still be row 1, because the comparison uses <code>&gt;</code>, not <code>&gt;=</code>.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">LargestRow.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>table = [
+    [4, 8, 2],
+    [9, 1, 7],
+    [3, 6, 5],
+    [12, 0, 4],
+]
+
+best_index = 0
+best_total = sum(table[0])
+
+for i in range(1, len(table)):
+    total = sum(table[i])
+    if total &gt; best_total:
+        best_total = total
+        best_index = i
+
+print(f"Row {best_index} has the largest sum: {best_total}")
+print("That row is", table[best_index])</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The output is row 1 with a sum of 17. If the table is empty, <code>table[0]</code> fails, so check the length first in real code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s8-7">
+      <h2 id="check-points8"><span class="secnum">8.7</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 8.1</span><span>For <code>t = [[3, 1], [4, 1], [5, 9]]</code>, what are <code>len(t)</code>, <code>len(t[0])</code> and <code>t[2][1]</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>len(t)</code> is 3 rows, <code>len(t[0])</code> is 2 columns, and <code>t[2][1]</code> is 9.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 8.2</span><span>Why does <code>grid = [[0] * 2] * 3</code> cause a bug when you write to one cell?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The multiplication repeats a reference to the same inner list, so all three rows are one list. <code>grid[0][0] = 7</code> changes every row. Use <code>[[0] * 2 for _ in range(3)]</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 8.3</span><span>Which loop counts row totals, and which counts column totals? What changes?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>For row totals, the outer loop visits rows and one running total is created inside it. For column totals, the outer loop visits columns and the total for each column is kept in a list, as in <code>totals[j] += row[j]</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 8.4</span><span>What is the difference between <code>copy = table[:]</code> and <code>copy = [row[:] for row in table]</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The first copies only the outer list; the rows are shared, so a cell change in the copy changes the original. The second copies every row too, so the two tables are fully separate.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 8.5</span><span>Why does the grading loop use <code>len(answers)</code> for the inner range, not <code>len(students[i])</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Both counts are 8 here, but the key defines the questions. If a student left a question blank, the row could be shorter. Using the key's length keeps the comparison on the same question numbers, and a missing answer should be caught and handled separately.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s8-8">
+      <h2 id="exercises8"><span class="secnum">8.8</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">8.1</span>
+          <h3>Largest column sum</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write <code>largest_column(table)</code> that returns a pair: the index of the column with the largest total and that total. Use the scores table from this chapter. The answer must be column 2 with a total of 243.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def largest_column(table):
+    column_totals = [0] * len(table[0])
+    for row in table:
+        for j in range(len(row)):
+            column_totals[j] += row[j]
+
+    best_index = 0
+    for j in range(1, len(column_totals)):
+        if column_totals[j] &gt; column_totals[best_index]:
+            best_index = j
+    return best_index, column_totals[best_index]
+
+scores = [
+    [72, 85, 91, 66],
+    [88, 79, 94, 90],
+    [65, 70, 58, 81],
+]
+
+index, total = largest_column(scores)
+print(f"Column {index} has the largest total: {total}")</code></pre>
+          <p class="why">Build all the totals first, then find the largest. That keeps the two jobs separate and makes the second loop easy to test. Because the comparison uses <code>&gt;</code>, a tie keeps the earlier column.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">8.2</span>
+          <h3>Add two matrices</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write <code>add(a, b)</code> that returns a new table with the cell-by-cell sum. Check the shapes first and return <code>None</code> if they differ. Test with <code>[[1, 2], [3, 4]]</code> and <code>[[10, 20], [30, 40]]</code>, then with a table of the wrong shape.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def add(a, b):
+    if len(a) != len(b):
+        return None
+    for i in range(len(a)):
+        if len(a[i]) != len(b[i]):
+            return None
+
+    result = []
+    for i in range(len(a)):
+        row = []
+        for j in range(len(a[i])):
+            row.append(a[i][j] + b[i][j])
+        result.append(row)
+    return result
+
+x = [[1, 2], [3, 4]]
+y = [[10, 20], [30, 40]]
+
+print(add(x, y))
+print(add(x, [[1, 2]]))
+print("The same in one line:", [[x[i][j] + y[i][j] for j in range(len(x[i]))] for i in range(len(x))])</code></pre>
+          <p class="why">The shape check comes before the work, so the function never reads outside a row. The last line uses a nested comprehension; it is correct but harder to read, so keep the loops when other people will study the code.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">8.3</span>
+          <h3>Find the winner of a tic-tac-toe board</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>A board is a 3 × 3 table of <code>"X"</code>, <code>"O"</code> and <code>"."</code>. Write <code>winner(board)</code> that returns <code>"X"</code>, <code>"O"</code> or <code>"none"</code>. Check the three rows, the three columns and the two diagonals.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def winner(board):
+    lines = []
+
+    for i in range(3):
+        lines.append([board[i][j] for j in range(3)])   # rows
+    for j in range(3):
+        lines.append([board[i][j] for i in range(3)])   # columns
+
+    lines.append([board[i][i] for i in range(3)])           # main diagonal
+    lines.append([board[i][2 - i] for i in range(3)])       # other diagonal
+
+    for line in lines:
+        if line[0] != "." and line[0] == line[1] == line[2]:
+            return line[0]
+    return "none"
+
+boards = [
+    [["X", "X", "X"], ["O", "O", "."], [".", ".", "."]],
+    [["O", "X", "X"], [".", "O", "."], ["X", ".", "O"]],
+    [["X", "O", "X"], ["X", "O", "O"], ["O", "X", "X"]],
+]
+
+for board in boards:
+    print(winner(board))</code></pre>
+          <p class="why">Build the eight lines once, then test them with one rule. That removes eight copies of the same comparison. The <code>line[0] != "."</code> test stops three empty cells from winning.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">8.4</span>
+          <h3>Sum both diagonals</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>For a square table, return the sum of the main diagonal and the sum of the other diagonal, as a pair. Test with <code>[[1, 2, 3], [4, 5, 6], [7, 8, 9]]</code>: the sums are 15 and 15. Return <code>None</code> for a table that is not square.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def diagonal_sums(table):
+    n = len(table)
+    for row in table:
+        if len(row) != n:
+            return None
+
+    main = 0
+    other = 0
+    for i in range(n):
+        main += table[i][i]
+        other += table[i][n - 1 - i]
+
+    return main, other
+
+print(diagonal_sums([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
+print(diagonal_sums([[1, 2], [3, 4], [5, 6]]))</code></pre>
+          <p class="why">A square table has <code>len(row) == len(table)</code> for every row, and that check comes first. The other diagonal runs from the top right to the bottom left, so its column index is <code>n - 1 - i</code>. The centre cell belongs to both diagonals, which is correct.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary8">
+      <h2 id="chapter-summary8"><span class="secnum">8.9</span>Chapter summary</h2>
+      <ul>
+        <li>A two-dimensional list is a list of rows. <code>table[i][j]</code> reaches the cell in row <code>i</code>, column <code>j</code>.</li>
+        <li>Two nested loops visit every cell: one for rows, one for the cells of a row.</li>
+        <li>Build new tables with an empty outer list and one appended row per pass.</li>
+        <li>Copy a table with <code>[row[:] for row in table]</code>. <code>table[:]</code> shares its rows.</li>
+        <li>Keep the best answer so far when you search a table, and test the first row, the last row and a tie.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 8</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

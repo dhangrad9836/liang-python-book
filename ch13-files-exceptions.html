@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 13: Files and Exception Handling — Python, Step by Step</title>
+<meta name="description" content="Read and write text files with open and with, process lines, handle errors with try, except and finally, raise your own exceptions, and total the numbers in a file.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch13">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 13
+    </nav>
+
+    <p class="chapter-kicker">Chapter 13</p>
+    <h1>Files and Exception Handling</h1>
+    <p class="chapter-lede">Data that lives only in memory disappears when the program stops. A file keeps it. And when reading a file goes wrong, a good program reports the problem and continues. This chapter covers both skills.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>9</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Write text to a file and read it back with <code>open</code> and the <code>with</code> statement.</li>
+        <li>Process a file line by line: strip, split, convert and total the values.</li>
+        <li>Catch errors with <code>try</code>, <code>except</code>, <code>else</code> and <code>finally</code>.</li>
+        <li>Raise your own errors with a clear message and validate input before you use it.</li>
+        <li>Write a program that totals the numbers in a file and skips the bad lines.</li>
+      </ul>
+    </section>
+
+    <section id="s13-1">
+      <h2 id="file-basics"><span class="secnum">13.1</span>Writing and reading text files</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>open(name, mode)</code> gives you a file object. Use mode <code>"w"</code> to write a new file, <code>"a"</code> to add to the end, and <code>"r"</code> to read. The <code>with</code> statement closes the file for you.</p>
+      </div>
+
+      <p>A text file is a sequence of characters on storage. Python does not put the whole file in memory. It gives you a <span class="term">file object</span>, and you move through the file with methods such as <code>read</code>, <code>readline</code> and <code>write</code>.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">File on storage<small>scores.txt</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">open(name, "r")<small>a file object</small></div>
+            <div class="arrow">→</div>
+            <div class="node">read / for line<small>text in memory</small></div>
+            <div class="arrow">→</div>
+            <div class="node soft">close<small>the with block ends</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 13.1</b> Reading a file. The <code>with</code> block closes the file when the block ends, even if an error happens inside it.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 13.1 File modes you will use</caption>
+          <thead><tr><th>Mode</th><th>Meaning</th><th>If the file exists</th><th>If the file is missing</th></tr></thead>
+          <tbody>
+            <tr><td class="num">"r"</td><td>Read</td><td>Opens it</td><td><code>FileNotFoundError</code></td></tr>
+            <tr><td class="num">"w"</td><td>Write</td><td>Erases the content</td><td>Creates it</td></tr>
+            <tr><td class="num">"a"</td><td>Append</td><td>Adds to the end</td><td>Creates it</td></tr>
+            <tr><td class="num">"x"</td><td>Create</td><td><code>FileExistsError</code></td><td>Creates it</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">scores_file.py</span>
+          <span class="tag">Code example</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code># 1. Write two lines. The mode "w" starts an empty file.
+with open("scores.txt", "w") as output:
+    output.write("Ali 88\n")
+    output.write("Bea 95\n")
+
+# 2. Add one line and keep the old lines. Mode "a" appends.
+with open("scores.txt", "a") as output:
+    output.write("Chen 72\n")
+
+# 3. Read the whole file as one string.
+with open("scores.txt") as source:
+    text = source.read()
+print(text)
+
+# 4. Read one line at a time. Each line keeps its \n.
+with open("scores.txt") as source:
+    for line in source:
+        print(line.strip())
+
+# 5. Collect every line in a list.
+with open("scores.txt") as source:
+    lines = source.readlines()
+print(len(lines), "lines were read")</code></pre>
+      </div>
+
+      <p>Three details matter. First, <code>output.write("Ali 88\n")</code> needs the newline; <code>write</code> does not add one. Second, <code>line.strip()</code> removes the newline and any spaces at the ends, which is what you usually want before converting a line to a number. Third, mode <code>"w"</code> erases an existing file without asking. Check the name before you use it.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>These five listings run on a desktop Python install, where a file can stay on disk. This web page cannot promise a place to write a file, so the listings are not runnable here. Section 13.2 uses <code>io.StringIO</code>, which behaves like a text file but lives in memory, and every example there runs.</p>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Do not leave a file open with <code>f = open(...)</code> and no <code>close()</code>. Data may stay in a buffer and never reach the disk. The <code>with</code> statement always closes the file, even when the block raises an error.</p>
+      </div>
+    </section>
+
+    <section id="s13-2">
+      <h2 id="processing-files"><span class="secnum">13.2</span>Processing file content</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Read a text file line by line. Strip the newline, skip empty lines, then convert and use each line. The shape is the same as the loops you already know.</p>
+      </div>
+
+      <p>A file with one record per line is the easiest kind to process. Split the line into fields with <code>split()</code>, and use <code>strip()</code> to remove the end-of-line character. To make these examples runnable, the program reads from a <code>StringIO</code> object that holds fixed text instead of a real file.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">read_records.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>from io import StringIO
+
+data = """Ali 88
+Bea 95
+Chen 72"""
+
+source = StringIO(data)     # stands in for an open file
+
+for line in source:
+    line = line.strip()
+    if line == "":
+        continue
+    name, score = line.split()
+    print(f"{name:&lt;6}{score:&gt;4}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>line.split()</code> with no argument splits on any run of spaces and tabs, which is more forgiving than <code>split(" ")</code>. The unpacking <code>name, score = line.split()</code> expects exactly two fields. A line with three fields raises <code>ValueError</code>, so a real program checks the length first or handles the error.</p>
+
+      <p>Numbers in a file arrive as text. Convert them with <code>int</code> or <code>float</code> before you add them. Do not convert an empty line, because <code>int("")</code> raises <code>ValueError</code>.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">sum_numbers.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>from io import StringIO
+
+text = "10\n20\n15\n"
+total = 0
+count = 0
+
+for line in StringIO(text):
+    line = line.strip()
+    if line:
+        total += int(line)
+        count += 1
+
+print("Numbers:", count)
+print("Total:", total)
+print("Average:", total / count)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The test <code>if line:</code> is true when the stripped line is not empty. An empty string counts as false, so the blank line at the end of a file is skipped without a special case. The average is safe here because at least one number was read. A real program needs a guard for the case where the file has no numbers.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>StringIO</code> keeps its text in memory and supports the same reading methods as a file: <code>read</code>, <code>readline</code>, <code>readlines</code> and <code>for line in ...</code>. Tests use it to avoid touching the disk. The program logic is identical.</p>
+      </div>
+    </section>
+
+    <section id="s13-3">
+      <h2 id="exceptions"><span class="secnum">13.3</span>Exceptions</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>An <strong>exception</strong> is an error that stops the current statement. A <code>try</code> block marks code that may fail. An <code>except</code> block says what to do when a named exception happens.</p>
+      </div>
+
+      <p>Without a handler, an exception travels up and stops the program, and Python prints a traceback. With a handler, the program can report the problem and carry on. Each <code>except</code> names the kind of error it handles.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">catch_exceptions.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("Cannot divide by zero")
+
+try:
+    value = int("abc")
+except ValueError as e:
+    print("Not a number:", e)
+
+try:
+    scores = {"Ali": 88}
+    print(scores["Bea"])
+except KeyError as e:
+    print("Missing key:", e)
+
+try:
+    print([1, 2, 3][5])
+except IndexError as e:
+    print("Bad index:", e)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>except ValueError as e</code> binds the exception object to the name <code>e</code>. <code>str(e)</code> gives the reason in words, and that is what <code>print</code> shows. Store the reason in a log when you cannot show it to the user.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">else_finally.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def parse_score(text):
+    try:
+        score = int(text)
+    except ValueError:
+        print(f"{text!r} is not a number")
+        return None
+    else:
+        print(f"{text!r} became {score}")
+        return score
+    finally:
+        print("Done with", text)
+
+print("Returned:", parse_score("88"))
+print("Returned:", parse_score("eight"))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The order is fixed. The <code>try</code> block runs first. If it raises, Python looks for a matching <code>except</code>. If it does not raise, the <code>else</code> block runs. The <code>finally</code> block always runs, even after a <code>return</code>, so it is the place for cleanup such as closing a connection.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 13.2 Which block runs</caption>
+          <thead><tr><th>Situation</th><th><code>try</code></th><th><code>except</code></th><th><code>else</code></th><th><code>finally</code></th></tr></thead>
+          <tbody>
+            <tr><td>No error</td><td>runs</td><td>skipped</td><td>runs</td><td>runs</td></tr>
+            <tr><td>Matching error</td><td>stops at the error</td><td>runs</td><td>skipped</td><td>runs</td></tr>
+            <tr><td>Different error</td><td>stops at the error</td><td>skipped</td><td>skipped</td><td>runs, then the error continues</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>A bare <code>except:</code> catches every error, including a misspelled variable name in your own code. The program then hides its own bug. Catch the exception you expect, such as <code>ValueError</code>, and let other errors show.</p>
+      </div>
+    </section>
+
+    <section id="s13-4">
+      <h2 id="raising"><span class="secnum">13.4</span>Raising exceptions and validating input</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Use <code>raise ValueError("message")</code> when a function receives a value it cannot accept. Check the value first, then raise, so the message names the bad value.</p>
+      </div>
+
+      <p>A function has a contract: it accepts some values and rejects others. When the caller breaks the contract, the function should stop at once. Raising an exception is clearer than returning <code>None</code>, because the caller cannot forget to check a returned error by accident.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">validate.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>def percentage(score):
+    if not 0 &lt;= score &lt;= 100:
+        raise ValueError(f"{score} is outside 0 to 100")
+    return score
+
+for value in (95, -4, 120):
+    try:
+        print("Accepted:", percentage(value))
+    except ValueError as e:
+        print("Rejected:", e)
+
+def parse_whole_number(text):
+    if not text.isdigit():
+        raise ValueError(f"{text!r} is not a whole number")
+    return int(text)
+
+for text in ("42", "4.2"):
+    try:
+        print("Parsed:", parse_whole_number(text))
+    except ValueError as e:
+        print("Error:", e)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The function checks the rule, not the symptom. A percentage handler knows that 101 is impossible; the caller does not need to repeat that test. Use <code>raise ... from</code> when you wrap an error in a new one and want to keep the old cause:</p>
+
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">raise_from.py</span>
+          <span class="tag">Code example</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>def read_count(text):
+    try:
+        count = int(text)
+    except ValueError as original:
+        raise ValueError(f"count must be a number, got {text!r}") from original
+    if count &lt; 0:
+        raise ValueError("count cannot be negative")
+    return count</code></pre>
+      </div>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 13.3 Common exceptions and their causes</caption>
+          <thead><tr><th>Exception</th><th>Typical cause</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td class="num">SyntaxError</td><td>Python cannot read the code</td><td class="num">print("hi)</td></tr>
+            <tr><td class="num">NameError</td><td>A name was used before it existed</td><td class="num">print(total)</td></tr>
+            <tr><td class="num">TypeError</td><td>Wrong kind of value for an operation</td><td class="num">"2" + 2</td></tr>
+            <tr><td class="num">ValueError</td><td>Right kind, unusable value</td><td class="num">int("abc")</td></tr>
+            <tr><td class="num">ZeroDivisionError</td><td>Division by zero</td><td class="num">10 / 0</td></tr>
+            <tr><td class="num">IndexError</td><td>List index outside the list</td><td class="num">[1, 2][5]</td></tr>
+            <tr><td class="num">KeyError</td><td>Dictionary key not present</td><td class="num">{"a": 1}["b"]</td></tr>
+            <tr><td class="num">FileNotFoundError</td><td>File name or folder is wrong</td><td class="num">open("missing.txt")</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout bytheway">
+        <span class="label">By the way</span>
+        <p>Exceptions are objects, and every one belongs to a class. <code>LookupError</code> is the parent of <code>IndexError</code> and <code>KeyError</code>, so <code>except LookupError:</code> catches both. Chapter 12 shows how to put your own exceptions in a class hierarchy.</p>
+      </div>
+    </section>
+
+    <section id="s13-5">
+      <h2 id="walkthrough13"><span class="secnum">13.5</span>Walkthrough: total the numbers in a file</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>One bad line must not destroy a whole report. Skip it, count it, and say so at the end.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>A file of numbers with one damaged line</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> The file holds four lines: <code>12</code>, <code>7</code>, <code>oops</code> and <code>8</code>. Display the sum of the numbers, and the number of lines that could not be read. The program must not stop at the bad line.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the problem</span>
+              <p>There are two results, not one: a total and a count of skipped lines. The bad line is expected, so it is not an error condition for the program. It is data that the program reports.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design the steps</span>
+              <ol>
+                <li>Start <code>total</code> at 0 and <code>skipped</code> at 0.</li>
+                <li>For each line, strip the newline.</li>
+                <li>If the line is empty, move to the next line.</li>
+                <li>Try to convert the line to <code>int</code> and add it to <code>total</code>.</li>
+                <li>If the conversion raises <code>ValueError</code>, add 1 to <code>skipped</code>.</li>
+                <li>Return both values and print them.</li>
+              </ol>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace the file</span>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 13.4 Tracing the total</caption>
+                  <thead><tr><th>Line</th><th>Stripped text</th><th>int(text)</th><th>total</th><th>skipped</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">"12"</td><td class="num">12</td><td class="num">12</td><td class="num">0</td></tr>
+                    <tr><td>2</td><td class="num">"7"</td><td class="num">7</td><td class="num">19</td><td class="num">0</td></tr>
+                    <tr><td>3</td><td class="num">"oops"</td><td>ValueError</td><td class="num">19</td><td class="num">1</td></tr>
+                    <tr><td>4</td><td class="num">"8"</td><td class="num">8</td><td class="num">27</td><td class="num">1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the function</span>
+              <p>Keep the loop and the handler inside one function that returns two values. The <code>continue</code> for an empty line saves a conversion that would always fail.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Test a file with no bad lines (skipped is 0), a file where every line is bad (total is 0), and an empty file (both are 0). None of the three may crash.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">total_numbers.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>from io import StringIO
+
+def total_numbers(source):
+    total = 0
+    skipped = 0
+    for line in source:
+        text = line.strip()
+        if text == "":
+            continue
+        try:
+            total += int(text)
+        except ValueError:
+            skipped += 1
+    return total, skipped
+
+data = "12\n7\noops\n8\n"
+print("File content:", repr(data))
+
+total, skipped = total_numbers(StringIO(data))
+print("Total:", total)
+print("Skipped lines:", skipped)
+
+for empty in ("", "x\nx\n"):
+    print(repr(empty), "->", total_numbers(StringIO(empty)))</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">On your own computer, replace <code>StringIO(data)</code> with <code>open("numbers.txt")</code>. The function does not change, because a real file and a <code>StringIO</code> both give lines when used in a <code>for</code> loop.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s13-6">
+      <h2 id="check-points13"><span class="secnum">13.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 13.1</span><span>Why is <code>with open("data.txt") as source:</code> better than <code>source = open("data.txt")</code> followed by a later <code>close()</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The <code>with</code> block closes the file when it ends, including when the block raises an error. With a manual <code>open</code>, an error before <code>close()</code> leaves the file open and its buffer unsaved.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 13.2</span><span>What is the difference between mode <code>"w"</code> and mode <code>"a"</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>"w"</code> erases the file if it exists and starts again. <code>"a"</code> keeps the existing content and adds new text at the end. Both create the file when it is missing.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 13.3</span><span>What does this program print? <code>try: value = int("7")</code>, <code>except ValueError: print("bad")</code>, <code>else: print("good", value)</code>, <code>finally: print("end")</code>.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It prints <code>good 7</code>, then <code>end</code>. The conversion works, so <code>else</code> runs and <code>except</code> is skipped. <code>finally</code> always runs.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 13.4</span><span>Which exception does each statement raise: <code>int("12a")</code>, <code>[1, 2][5]</code>, <code>{"a": 1}["b"]</code>, <code>10 / 0</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>ValueError</code>, <code>IndexError</code>, <code>KeyError</code> and <code>ZeroDivisionError</code>. Each name says which kind of value was wrong.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 13.5</span><span>Why does a function such as <code>percentage(score)</code> raise <code>ValueError</code> instead of returning <code>None</code> for a bad score?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A returned <code>None</code> can be used by accident, and the mistake appears later in a different place. A raised exception stops at the call, names the bad value, and cannot be ignored silently. It also separates a real score of 0 from a missing result.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s13-7">
+      <h2 id="exercises13"><span class="secnum">13.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">13.1</span>
+          <h3>Count the words in a text</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Read a text with one sentence per line and count its words. Use <code>StringIO</code> with the sample below. The answer must be 11.</p>
+<pre><code>Python is easy to read
+and it is easy to write</code></pre>
+        <details>
+          <summary>Show solution</summary>
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">count_words.py</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>from io import StringIO
+
+data = """Python is easy to read
+and it is easy to write"""
+
+count = 0
+for line in StringIO(data):
+    count += len(line.split())
+
+print("Words:", count)</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="why"><code>split()</code> with no argument separates on any whitespace and drops empty pieces. That handles several spaces or a tab between words. Punctuation is not removed, so “write.” would count as a word with a full stop; use <code>strip(".,")</code> on each word if that matters.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">13.2</span>
+          <h3>Average numbers, skip bad lines</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Read numbers with <code>StringIO</code> from the text <code>10</code>, <code>20</code>, <code>bad</code>, <code>30</code>. Print each skipped line, then the average of the good numbers. The average is 20.0.</p>
+        <details>
+          <summary>Show solution</summary>
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">average_lines.py</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>from io import StringIO
+
+data = "10\n20\nbad\n30\n"
+total = 0
+count = 0
+
+for line in StringIO(data):
+    try:
+        total += int(line)
+        count += 1
+    except ValueError:
+        print("Skipped:", line.strip())
+
+if count == 0:
+    print("No numbers were found")
+else:
+    print(f"Average: {total / count:.1f}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="why">The <code>try</code> covers only the conversion and the addition. Keep a <code>try</code> block small so you know exactly which statement may fail. The empty-file guard prevents division by zero when every line is bad.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">13.3</span>
+          <h3>A safe whole-number reader</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Write <code>read_int(prompt)</code> that keeps asking until the user type a whole number, then returns it. Test it on a desktop Python install, where <code>input</code> is available.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>def read_int(prompt):
+    while True:
+        text = input(prompt)
+        try:
+            return int(text)
+        except ValueError:
+            print(f"{text!r} is not a whole number. Try again.")</code></pre>
+          <p class="why">The loop has no separate exit test, because <code>return</code> leaves the function as soon as the conversion works. Keeping the prompt inside the function means every caller gets the same behaviour. A negative number is a valid result here; add a range check after the conversion when the caller needs one.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">13.4</span>
+          <h3>Write a log, then read it back</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write three lines to a <code>StringIO</code> log: <code>start</code>, <code>loaded 3 records</code>, <code>done</code>. Print the number of lines, then number the lines from 1. Remember to move the read position back to the start.</p>
+        <details>
+          <summary>Show solution</summary>
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">log.py</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>from io import StringIO
+
+log = StringIO()
+log.write("start\n")
+log.write("loaded 3 records\n")
+log.write("done\n")
+
+text = log.getvalue()
+print("Log has", len(text.splitlines()), "lines")
+
+log.seek(0)
+for number, line in enumerate(log, start=1):
+    print(f"{number}: {line.rstrip()}")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+          <p class="why">After the three writes the position is at the end, so a read would find nothing. <code>log.seek(0)</code> moves it back to the first character. This is the same rule for a real file that you open in <code>"r+"</code> mode. <code>rstrip()</code> removes the newline before the line is printed.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary13">
+      <h2 id="chapter-summary13"><span class="secnum">13.8</span>Chapter summary</h2>
+      <ul>
+        <li><code>open(name, mode)</code> opens a file. Modes are <code>"r"</code>, <code>"w"</code>, <code>"a"</code> and <code>"x"</code>. The <code>with</code> statement closes it safely.</li>
+        <li>Read a text file line by line, <code>strip</code> the newline, skip empty lines, then convert and use the fields.</li>
+        <li><code>try</code> marks code that may fail. <code>except</code> handles a named exception. <code>else</code> runs when nothing failed, and <code>finally</code> always runs.</li>
+        <li>Catch the exception you expect, not every exception. A bare <code>except:</code> can hide your own bugs.</li>
+        <li><code>raise ValueError("message")</code> stops a function at a bad value and names the problem. Validate near the point of use.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 13</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

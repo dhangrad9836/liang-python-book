@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12: Inheritance and Polymorphism — Python, Step by Step</title>
+<meta name="description" content="Base and derived classes, super(), overriding, isinstance, polymorphic calls, and a shape hierarchy you can run.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch12">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 12
+    </nav>
+
+    <p class="chapter-kicker">Chapter 12</p>
+    <h1>Inheritance and Polymorphism</h1>
+    <p class="chapter-lede">Two classes often share most of their code. Inheritance lets one class build on another, and polymorphism lets one call work for many types. This chapter uses a school, a payroll and a set of shapes to show both ideas.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>50</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Derive a class from a base class and call <code>super().__init__()</code>.</li>
+        <li>Override a method, and explain which class supplies the method that runs.</li>
+        <li>Test an object's type with <code>isinstance</code> and a class's parent with <code>issubclass</code>.</li>
+        <li>Write one loop that calls the same method on objects of different classes.</li>
+        <li>Build a shape hierarchy with <code>area()</code> and <code>perimeter()</code>, and sort the shapes by area.</li>
+      </ul>
+    </section>
+
+    <section id="s12-1">
+      <h2 id="base-derived"><span class="secnum">12.1</span>Base classes and derived classes</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Inheritance means <strong>is a</strong>. A <code>Student</code> <em>is a</em> <code>Person</code>. The derived class gets every attribute and method of the base class, and can add its own.</p>
+      </div>
+
+      <p>A school has people. Every person has a name and an age. A student also has a student number and a list of courses. Without inheritance you would copy the name and age code into the student class. With inheritance you write it once.</p>
+
+      <p>Put the base class name in brackets after the derived class name:</p>
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">The shape of a derived class</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>class Person:                 # base class
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+class Student(Person):        # Student is a Person
+    def __init__(self, name, age, student_id):
+        super().__init__(name, age)   # run the base constructor
+        self.student_id = student_id</code></pre>
+      </div>
+
+      <p><code>super()</code> gives you the base class. <code>super().__init__(name, age)</code> runs the constructor of <code>Person</code>, so the two shared attributes are set in one place. If you forget that line, the object has no <code>name</code> and no <code>age</code>.</p>
+
+      <p>The derived constructor can do three things: call the base constructor, set its own attributes, and call inherited methods. Here is the complete example:</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">PersonStudent.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def describe(self):
+        return f"{self.name}, age {self.age}"
+
+class Student(Person):
+    def __init__(self, name, age, student_id):
+        super().__init__(name, age)
+        self.student_id = student_id
+        self.courses = []
+
+    def enroll(self, course):
+        self.courses.append(course)
+        return f"{self.name} enrolled in {course}"
+
+maria = Student("Maria", 20, "S1042")
+maria.enroll("Python 101")
+maria.enroll("Discrete Maths")
+
+print(maria.describe())
+print("ID:", maria.student_id)
+print("Courses:", maria.courses)
+print("Is maria a Person?", isinstance(maria, Person))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>maria.describe()</code> is not written in <code>Student</code>; the base class supplies it. <code>enroll</code> is written only in <code>Student</code>; a plain <code>Person</code> object does not have it.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Person<small>name, age, describe()</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">Student<small>student_id, courses, enroll()</small></div>
+          </div>
+          <div class="flow" style="margin-top:10px">
+            <div class="node soft">A Student object has all four attributes and both methods.</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 12.1</b> The arrow means “is a”. The derived class adds to the base; it does not remove anything.</figcaption>
+      </figure>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 12.1 Terms of inheritance</caption>
+          <thead><tr><th>Term</th><th>Meaning</th><th>In the example</th></tr></thead>
+          <tbody>
+            <tr><td>Base class</td><td>The general class that is reused</td><td class="num">Person</td></tr>
+            <tr><td>Derived class</td><td>The class that adds detail</td><td class="num">Student</td></tr>
+            <tr><td>Superclass</td><td>Another name for the base class</td><td class="num">Person</td></tr>
+            <tr><td>Subclass</td><td>Another name for the derived class</td><td class="num">Student</td></tr>
+            <tr><td><code>super()</code></td><td>A reference to the base class</td><td class="num">super().__init__(...)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Inheritance is not for every shared line of code. Use it when the derived class <em>is a</em> kind of the base. A car and an engine share attributes, but a car is not an engine. That relation belongs in a plain attribute, not in inheritance.</p>
+      </div>
+    </section>
+
+    <section id="s12-2">
+      <h2 id="overriding"><span class="secnum">12.2</span>Overriding methods and the method lookup</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A derived class can <strong>override</strong> a base method by defining a method with the same name. Python looks in the object's own class first, then in the base class.</p>
+      </div>
+
+      <p><code>Person.describe()</code> says “My name is …”. A student wants to add the ID. The student class defines <code>describe</code> again, then calls <code>super().describe()</code> to reuse the first part instead of copying it.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">OverrideDescribe.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def describe(self):
+        return f"My name is {self.name}"
+
+class Student(Person):
+    def __init__(self, name, student_id):
+        super().__init__(name)
+        self.student_id = student_id
+
+    def describe(self):
+        return f"{super().describe()} and my ID is {self.student_id}"
+
+person = Person("Ada")
+student = Student("Guido", "S7")
+
+print(person.describe())
+print(student.describe())
+print(isinstance(student, Student), isinstance(student, Person))
+print(isinstance(person, Student))
+print(issubclass(Student, Person), issubclass(Person, Student))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Read the last three output lines carefully. A <code>Student</code> object is also a <code>Person</code>, so both <code>isinstance</code> tests are true. A <code>Person</code> object is not a <code>Student</code>, so that test is false. <code>issubclass</code> asks about the classes, not about an object.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 12.2 Type tests</caption>
+          <thead><tr><th>Expression</th><th>Result</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td class="num">isinstance(student, Student)</td><td>True</td><td>The object was made from that class</td></tr>
+            <tr><td class="num">isinstance(student, Person)</td><td>True</td><td>Student inherits from Person</td></tr>
+            <tr><td class="num">isinstance(person, Student)</td><td>False</td><td>A base object is not an instance of the derived class</td></tr>
+            <tr><td class="num">issubclass(Student, Person)</td><td>True</td><td>Student is a subclass of Person</td></tr>
+            <tr><td class="num">issubclass(Person, Student)</td><td>False</td><td>The relation goes one way only</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>The lookup walks from the object's class up to the base classes. That is why an overridden method wins, and why a method that the derived class does not define still works. If two base classes define the same method, Python follows the order in the class definition; keep multiple inheritance simple.</p>
+      </div>
+    </section>
+
+    <section id="s12-3">
+      <h2 id="polymorphism"><span class="secnum">12.3</span>Polymorphism</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Polymorphism means one call, many behaviours. If every class in a group answers the same method, one loop can handle all of them without asking which type each object is.</p>
+      </div>
+
+      <p>Each person has a role. A student, a teacher and a staff member all answer <code>role()</code>, and each answer is different. The loop does not know or care which class it holds:</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">Roles.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def role(self):
+        return "person"
+
+    def describe(self):
+        return f"{self.name} ({self.role()})"
+
+class Student(Person):
+    def role(self):
+        return "student"
+
+class Teacher(Person):
+    def role(self):
+        return "teacher"
+
+class Staff(Person):
+    def role(self):
+        return "staff"
+
+people = [Person("Ada"), Student("Guido"), Teacher("Grace"), Staff("Linus")]
+
+for person in people:
+    print(person.describe())
+
+def welcome(person):
+    return f"Welcome, {person.name}. You are a {person.role()}."
+
+print(welcome(people[1]))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Compare this with a version that uses type tests:</p>
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">The version that polymorphism removes</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>for person in people:
+    if isinstance(person, Student):
+        print(person.name + " (student)")
+    elif isinstance(person, Teacher):
+        print(person.name + " (teacher)")
+    elif isinstance(person, Staff):
+        print(person.name + " (staff)")
+    else:
+        print(person.name + " (person)")</code></pre>
+      </div>
+
+      <p>The chain works, but every new kind of person needs a new branch in every function that asks about roles. With polymorphism, a new class is one new file, and the old loops do not change. The function <code>welcome</code> also needs no change: it calls <code>role()</code> and trusts the object to answer.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Python does not check the type before a call. It looks for the method at the moment of the call, an idea called duck typing: if the object has the method, the call works. That is flexible, but a misspelled method name fails only when the line runs.</p>
+      </div>
+    </section>
+
+    <section id="s12-4">
+      <h2 id="shapes"><span class="secnum">12.4</span>Case study: a family of shapes</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Put the shared rules in the base class and the formula in each derived class. Then a list of different shapes can be printed and sorted with one piece of code.</p>
+      </div>
+
+      <p>A shape has a name, an area and a perimeter. The formulas differ, but the interface is the same. <code>Shape</code> defines the methods and raises <code>NotImplementedError</code>, which says “a derived class must supply this”.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">Shapes.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import math
+
+class Shape:
+    def __init__(self, name):
+        self.name = name
+
+    def area(self):
+        raise NotImplementedError("A shape must define area()")
+
+    def perimeter(self):
+        raise NotImplementedError("A shape must define perimeter()")
+
+    def __str__(self):
+        return f"{self.name}: area {self.area():.2f}, perimeter {self.perimeter():.2f}"
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Circle")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+class Rectangle(Shape):
+    def __init__(self, width, height):
+        super().__init__("Rectangle")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+class Square(Rectangle):
+    def __init__(self, side):
+        super().__init__(side, side)
+        self.name = "Square"
+
+shapes = [Circle(2), Rectangle(3, 4), Square(3)]
+for shape in shapes:
+    print(shape)
+
+shapes.sort(key=lambda shape: shape.area())
+print("Smallest first:", [shape.name for shape in shapes])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>Square</code> inherits both formulas from <code>Rectangle</code> and changes only the constructor and the name. That is reuse with a small, clear difference.</p>
+
+      <p><code>__str__</code> is a special method. <code>print(shape)</code> calls it, so the shared output format lives in one place. <code>sorted</code> with <code>key=lambda shape: shape.area()</code> sorts by the computed area, and the smallest shape comes first.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Shape<small>name, area(), perimeter()</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">Circle<small>radius</small></div>
+            <div class="node alt">Rectangle<small>width, height</small></div>
+            <div class="node alt">Square<small>side</small></div>
+          </div>
+          <div class="flow" style="margin-top:10px">
+            <div class="node soft">Square also inherits from Rectangle, so it gets two levels of reuse.</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 12.2</b> A small hierarchy. Each class answers the same two questions with its own formula.</figcaption>
+      </figure>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>An object of the base class can be created, but calling <code>area()</code> on it raises <code>NotImplementedError</code>. That is the intended signal, not a bug: the base class describes the contract, and the derived classes supply the values.</p>
+      </div>
+    </section>
+
+    <section id="s12-5">
+      <h2 id="walkthrough12"><span class="secnum">12.5</span>Walkthrough: trace a call through two classes</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>When a method is hard to predict, write down each call and the class that supplies it. The trace shows when <code>super()</code> hands work back to the base class.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>What happens when a savings account earns interest?</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> <code>SavingsAccount</code> inherits from <code>Account</code>. It adds a rate and an <code>add_interest()</code> method, and it overrides <code>describe()</code>. Trace <code>account.add_interest()</code> and the print line after it for an account with 1000 dollars and a rate of 2 percent.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Find the object's class</span>
+              <p><code>account</code> was built by <code>SavingsAccount(...)</code>, so the lookup starts there. The attributes <code>owner</code> and <code>balance</code> came from <code>Account.__init__</code> through <code>super().__init__(owner, balance)</code>.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Follow add_interest</span>
+              <p><code>add_interest</code> is defined in <code>SavingsAccount</code>. It computes <code>1000 * 2 / 100</code>, which is 20, and calls <code>self.deposit(20)</code>.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Follow deposit</span>
+              <p><code>SavingsAccount</code> has no <code>deposit</code>, so the lookup moves to <code>Account.deposit</code>. It adds 20 to the balance and returns 1020. The return value is not used here.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Trace describe</span>
+              <p>The overridden <code>describe</code> runs first, calling <code>super().describe()</code>. That builds <code>Ana: 1020.00</code>. The derived method adds <code>(savings, rate 2%)</code> and returns the joined text.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Check the result</span>
+              <p>The balance is 1020.0, and the printed text is <code>Ana: 1020.00 (savings, rate 2%)</code>. Notice that <code>deposit</code> changed the balance once, not twice.</p>
+            </li>
+          </ol>
+
+          <div class="trace-wrap">
+            <table class="trace-table">
+              <caption>Table 12.3 Method lookup for account.add_interest()</caption>
+              <thead><tr><th>Step</th><th>Call</th><th>Class searched</th><th>Found in</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td class="num">account.add_interest()</td><td>SavingsAccount, then Account</td><td>SavingsAccount</td><td>interest = 20</td></tr>
+                <tr><td>2</td><td class="num">self.deposit(20)</td><td>SavingsAccount, then Account</td><td>Account</td><td>balance 1000 → 1020</td></tr>
+                <tr><td>3</td><td class="num">account.describe()</td><td>SavingsAccount</td><td>SavingsAccount</td><td>calls super().describe()</td></tr>
+                <tr><td>4</td><td class="num">super().describe()</td><td>Account</td><td>Account</td><td>“Ana: 1020.00”</td></tr>
+                <tr><td>5</td><td class="num">print(...)</td><td>—</td><td>—</td><td>final text</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">SavingsAccount.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def describe(self):
+        return f"{self.owner}: {self.balance:.2f}"
+
+    def deposit(self, amount):
+        self.balance += amount
+        return self.balance
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance, rate):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def describe(self):
+        base = super().describe()
+        return f"{base} (savings, rate {self.rate}%)"
+
+    def add_interest(self):
+        self.deposit(self.balance * self.rate / 100)
+
+account = SavingsAccount("Ana", 1000, 2)
+account.add_interest()
+print(account.describe())
+print("Balance:", account.balance)</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Change the rate to 5 and trace again: the interest becomes 50 and the text shows the new rate. Only the derived class changes; <code>Account</code> stays the same.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s12-6">
+      <h2 id="check-points12"><span class="secnum">12.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 12.1</span><span>What does <code>super().__init__(name, age)</code> do in a derived constructor?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It runs the constructor of the base class with those values, so the shared attributes are set. Without it, the derived object may be missing attributes that inherited methods use.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 12.2</span><span>A <code>Student</code> overrides <code>describe()</code> and calls <code>super().describe()</code>. Which code runs first?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The derived <code>describe()</code> starts, then it calls the base version at the point of <code>super().describe()</code>. The base text is returned, and the derived method adds to it.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 12.3</span><span>Is a <code>Student</code> object a <code>Person</code>? Is a <code>Person</code> object a <code>Student</code>? Give the <code>isinstance</code> result for each.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A student object is a person: true. A person object is not a student: false. The relation points one way, from the derived class to the base.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 12.4</span><span>Why does the polymorphic loop need no <code>isinstance</code> checks?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Each object answers <code>describe()</code> in its own class. The loop only calls the method; Python finds the right version. Adding a new class does not change the loop.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 12.5</span><span>What happens if you call <code>area()</code> on a plain <code>Shape</code> object in this chapter's hierarchy?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It raises <code>NotImplementedError</code> with the message from the base method. The base class states the rule; only the derived classes provide a formula.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s12-7">
+      <h2 id="exercises12"><span class="secnum">12.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">12.1</span>
+          <h3>Animal sounds</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write an <code>Animal</code> base class with a <code>sound()</code> method that returns <code>"..."</code> and a <code>describe()</code> method that uses it. Derive <code>Dog</code>, <code>Cat</code> and <code>Duck</code>, each overriding <code>sound()</code>. Print one line for each animal.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def sound(self):
+        return "..."
+
+    def describe(self):
+        return f"{self.name} says {self.sound()}"
+
+class Dog(Animal):
+    def sound(self):
+        return "Woof"
+
+class Cat(Animal):
+    def sound(self):
+        return "Meow"
+
+class Duck(Animal):
+    def sound(self):
+        return "Quack"
+
+animals = [Dog("Rex"), Cat("Mimi"), Duck("Donald")]
+for animal in animals:
+    print(animal.describe())</code></pre>
+          <p class="why">Only <code>sound()</code> changes in each subclass; <code>describe()</code> is written once in the base class. This is inheritance for reuse and polymorphism in one small example.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">12.2</span>
+          <h3>Employee payroll</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write an <code>Employee</code> base class with <code>earnings()</code> and <code>__str__</code>. Add <code>SalariedEmployee</code> with a fixed salary and <code>HourlyEmployee</code> with hours and a rate. Pay 1.5 times the rate after 40 hours. Test with a salary of 3200 and 45 hours at 20 per hour, and print the payroll total.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Employee:
+    def __init__(self, name):
+        self.name = name
+
+    def earnings(self):
+        raise NotImplementedError("A subclass must define earnings()")
+
+    def __str__(self):
+        return f"{self.name}: {self.earnings():.2f}"
+
+class SalariedEmployee(Employee):
+    def __init__(self, name, salary):
+        super().__init__(name)
+        self.salary = salary
+
+    def earnings(self):
+        return self.salary
+
+class HourlyEmployee(Employee):
+    def __init__(self, name, hours, rate):
+        super().__init__(name)
+        self.hours = hours
+        self.rate = rate
+
+    def earnings(self):
+        if self.hours &lt;= 40:
+            return self.hours * self.rate
+        return 40 * self.rate + (self.hours - 40) * self.rate * 1.5
+
+staff = [SalariedEmployee("Ana", 3200), HourlyEmployee("Ben", 45, 20)]
+for employee in staff:
+    print(employee)
+
+print("Payroll total:", round(sum(employee.earnings() for employee in staff), 2))</code></pre>
+          <p class="why">The overtime rule lives in one place. The payroll loop calls <code>earnings()</code> without a type test, so a third kind of employee needs no change to the loop. The output is 3200.00, 950.00 and 4150.0.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">12.3</span>
+          <h3>Two kinds of bank account</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write a <code>BankAccount</code> base class with <code>deposit</code> and <code>withdraw</code>, where <code>withdraw</code> refuses to go below zero. Add <code>SavingsAccount</code> with interest, and <code>CheckingAccount</code> that overrides <code>withdraw</code> to allow an overdraft limit. Show a valid withdrawal and a refused one.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount):
+        if amount &gt; self.balance:
+            raise ValueError("Not enough money in the account")
+        self.balance -= amount
+        return self.balance
+
+class SavingsAccount(BankAccount):
+    def __init__(self, owner, balance, rate):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def add_interest(self):
+        self.balance += self.balance * self.rate / 100
+
+class CheckingAccount(BankAccount):
+    def __init__(self, owner, balance, overdraft):
+        super().__init__(owner, balance)
+        self.overdraft = overdraft
+
+    def withdraw(self, amount):
+        if amount &gt; self.balance + self.overdraft:
+            raise ValueError("Over the overdraft limit")
+        self.balance -= amount
+        return self.balance
+
+savings = SavingsAccount("Ana", 1000, 3)
+savings.add_interest()
+print("Savings:", savings.balance)
+
+checking = CheckingAccount("Ben", 100, 200)
+print("Withdraw 250:", checking.withdraw(250))
+
+for account in (checking, savings):
+    try:
+        print("Withdraw 100000:", account.withdraw(100000))
+    except ValueError as error:
+        print("Error:", error)</code></pre>
+          <p class="why"><code>CheckingAccount</code> replaces <code>withdraw</code> with a looser rule, while <code>SavingsAccount</code> keeps the base rule and adds a method. The loop can treat both as accounts because both answer <code>withdraw</code>. The results are 1030.0, −150 and two error messages.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">12.4</span>
+          <h3>Add a triangle to the shape family</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Extend the <code>Shape</code> hierarchy with <code>Triangle(a, b, c)</code>. Its perimeter is the sum of the sides, and its area comes from Heron's formula. Sort a circle of radius 1 and a 3-4-5 triangle by area.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import math
+
+class Shape:
+    def __init__(self, name):
+        self.name = name
+
+    def area(self):
+        raise NotImplementedError("A shape must define area()")
+
+    def perimeter(self):
+        raise NotImplementedError("A shape must define perimeter()")
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Circle")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius ** 2
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+class Triangle(Shape):
+    def __init__(self, a, b, c):
+        super().__init__("Triangle")
+        self.a = a
+        self.b = b
+        self.c = c
+
+    def perimeter(self):
+        return self.a + self.b + self.c
+
+    def area(self):
+        s = self.perimeter() / 2
+        return math.sqrt(s * (s - self.a) * (s - self.b) * (s - self.c))
+
+shapes = [Circle(1), Triangle(3, 4, 5)]
+shapes.sort(key=lambda shape: shape.area())
+for shape in shapes:
+    print(f"{shape.name}: area {shape.area():.2f}, perimeter {shape.perimeter():.2f}")</code></pre>
+          <p class="why">Heron's formula uses half the perimeter, so <code>perimeter()</code> is called first and its result is reused. The triangle has area 6.00 and the circle 3.14, so the circle prints first. A triangle must also obey the triangle inequality; a full version would check that in the constructor.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="s12-8">
+      <h2 id="chapter-summary12"><span class="secnum">12.8</span>Chapter summary</h2>
+      <ul>
+        <li>Inheritance models an <em>is a</em> relation: the derived class keeps the base attributes and methods and can add more.</li>
+        <li><code>super().__init__(...)</code> runs the base constructor, so shared attributes are set in one place.</li>
+        <li>Overriding replaces a method for the derived class; the lookup checks the object's class before the base class.</li>
+        <li><code>isinstance</code> tests an object, <code>issubclass</code> tests a class. Both follow the direction from derived to base.</li>
+        <li>Polymorphism lets one loop call the same method on many types, which removes long <code>isinstance</code> chains.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 12</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1: Introduction to Computers, Programs, and Python — Python, Step by Step</title>
+<meta name="description" content="Hardware and software, how Python programs run, your first program, programming errors, and a first walkthrough.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch01">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 1
+    </nav>
+
+    <p class="chapter-kicker">Chapter 1</p>
+    <h1>Introduction to Computers, Programs, and Python</h1>
+    <p class="chapter-lede">A computer does only what a program tells it to do. In this chapter you learn what the parts of a computer are, how a Python program becomes output, and how to find the three kinds of mistakes in your first programs.</p>
+
+    <div class="meta-row">
+      <span><strong>6</strong> sections</span>
+      <span><strong>6</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>35</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Describe the hardware parts of a computer and the job of each part.</li>
+        <li>Explain why Python is a high-level, interpreted language.</li>
+        <li>Write, run and read a first Python program.</li>
+        <li>Tell the difference between syntax errors, runtime errors and logic errors.</li>
+        <li>Follow a five-step walkthrough from a problem statement to a tested program.</li>
+      </ul>
+    </section>
+
+    <section id="s1-1">
+      <h2 id="what-is-a-computer"><span class="secnum">1.1</span>What is a computer?</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A computer is a machine that stores and processes data under the control of a program. The physical parts are <strong>hardware</strong>. The programs are <strong>software</strong>.</p>
+      </div>
+
+      <p>Every computer, from a phone to a supercomputer, has the same five kinds of parts. Each part has one job.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Input devices<small>keyboard, mouse, touch</small></div>
+            <div class="arrow">→</div>
+            <div class="node">CPU<small>executes instructions</small></div>
+            <div class="arrow">↔</div>
+            <div class="node">Memory<small>RAM, fast, temporary</small></div>
+            <div class="arrow">→</div>
+            <div class="node">Output devices<small>screen, printer, speaker</small></div>
+          </div>
+          <div class="flow" style="margin-top:14px">
+            <div class="node soft">Storage<small>disk, SSD: keeps data without power</small></div>
+            <div class="arrow">↔</div>
+            <div class="node soft">Network<small>connects to other computers</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 1.1</b> The parts of a computer. The CPU fetches instructions and data from memory, does the work, and sends results to output or back to memory.</figcaption>
+      </figure>
+
+      <ul>
+        <li><span class="term">CPU</span> (central processing unit) runs instructions. It fetches one instruction, decodes it, executes it, then moves to the next. A modern CPU does billions of these steps each second.</li>
+        <li><span class="term">Memory</span> (RAM) holds the program and its data while the program runs. Memory is fast, but it loses its content when the power goes off.</li>
+        <li><span class="term">Storage</span> (a disk or SSD) keeps files permanently. Programs and data live here until they are loaded into memory.</li>
+        <li><span class="term">Input</span> and <span class="term">output</span> devices move data between the computer and the person using it.</li>
+      </ul>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Memory and storage are not the same. A file is on storage. When you open it, a copy moves to memory. If the program crashes before saving, the copy in memory is lost and the file on storage is unchanged.</p>
+      </div>
+
+      <p>A computer cannot decide anything by itself. It follows a list of simple instructions. That list is a program. Writing programs is the work of this book.</p>
+    </section>
+
+    <section id="s1-2">
+      <h2 id="programming-languages"><span class="secnum">1.2</span>Programming languages</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>The CPU understands only machine instructions: numbers such as <code>10110000 01100001</code>. A high-level language such as Python lets you write instructions in words, and a translator turns them into machine instructions.</p>
+      </div>
+
+      <p>Languages for computers come in three levels.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 1.1 Three levels of programming language</caption>
+          <thead>
+            <tr><th>Level</th><th>Looks like</th><th>Who reads it</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Machine language</td><td class="num">10110000 01100001</td><td>Only the CPU</td></tr>
+            <tr><td>Assembly language</td><td class="num">mov al, 61h</td><td>A specialist programmer</td></tr>
+            <tr><td>High-level language</td><td class="num">print("Hello")</td><td>People</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Python is a high-level language. You write a text file called <span class="term">source code</span>. Two kinds of translator can run it:</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node">Source code<small>welcome.py</small></div>
+            <div class="arrow">→</div>
+            <div class="node alt">Interpreter<small>reads and runs one line at a time</small></div>
+            <div class="arrow">→</div>
+            <div class="node">Output<small>Welcome to Python</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 1.2</b> An interpreter translates and runs your code in one pass. A compiler translates the whole file first, then you run the result.</figcaption>
+      </figure>
+
+      <p>Python uses an interpreter. That has two results you will notice:</p>
+      <ul>
+        <li>You can try a line of code and see the result immediately.</li>
+        <li>A mistake on line 10 stops the program when it reaches line 10. Lines 1 to 9 have already run.</li>
+      </ul>
+
+      <div class="callout bytheway">
+        <span class="label">By the way</span>
+        <p>Guido van Rossum released Python in 1991. He named it after the comedy group Monty Python, not the snake. Python is free, it runs on Windows, macOS and Linux, and it comes with a large standard library: modules for maths, files, dates, networks and much more.</p>
+      </div>
+    </section>
+
+    <section id="s1-3">
+      <h2 id="python-at-a-glance"><span class="secnum">1.3</span>Python at a glance</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A Python program is a sequence of statements, one per line. Python uses indentation to show which lines belong together, so the layout of the code is part of the code.</p>
+      </div>
+
+      <p>This book uses Python 3. The version matters: code written for Python 2 can fail on Python 3, and you will meet such code on the web. In this book, <code>print</code> is a function, so it always takes round brackets.</p>
+
+      <p>Three things are true of almost every program you will write:</p>
+      <ul>
+        <li>It reads some data, or starts from values written in the code.</li>
+        <li>It computes a result: arithmetic, a decision, a repeat, or a combination.</li>
+        <li>It displays the result with <code>print</code>.</li>
+      </ul>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">first_steps.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>print("Python runs this line")
+print(2 + 3)
+print("2 + 3")
+print(7 / 2)
+print(7 // 2)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Study the last three lines. <code>print(2 + 3)</code> computes the sum and prints <code>5</code>. <code>print("2 + 3")</code> prints the text inside the quotes. Quotes mean “treat this as text, do not compute it”. That small difference is the start of all programming: some things are <span class="term">data</span>, and some are <span class="term">instructions</span>.</p>
+    </section>
+
+    <section id="s1-4">
+      <h2 id="your-first-program"><span class="secnum">1.4</span>Your first program</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>print(...)</code> displays values. Text in quotes is a <strong>string</strong>. Each <code>print</code> call starts a new line.</p>
+      </div>
+
+      <p>Programs in this book appear in boxes like the one below. Press <strong>Run</strong> to execute the code. Press <strong>Copy</strong> to take the code to your own editor.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">Welcome.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code># My first program
+print("Welcome to Python")
+print("Python is fun")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Four facts about this program:</p>
+      <ol>
+        <li>A line that starts with <code>#</code> is a <span class="term">comment</span>. Python ignores it. Comments are for the people who read the code.</li>
+        <li>The two <code>print</code> calls run in order, from top to bottom.</li>
+        <li>Each string starts and ends with a matching quote. You can use double quotes or single quotes.</li>
+        <li>Nothing is indented here. Indentation comes later, when code must repeat or must run only under a condition.</li>
+      </ol>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Quotes must match and must both be present. <code>print("Hello)</code> is an error. A missing bracket, a missing quote or a misspelled name stops the program. Python is strict about spelling.</p>
+      </div>
+
+      <p>To run Python on your own computer, install Python from python.org and save the file as <code>Welcome.py</code>. In a terminal, type <code>python Welcome.py</code>. The output appears below the command.</p>
+    </section>
+
+    <section id="s1-5">
+      <h2 id="errors"><span class="secnum">1.5</span>Programming errors</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>There are three kinds of error. A <strong>syntax error</strong> is a grammar mistake and the program never starts. A <strong>runtime error</strong> stops the program while it runs. A <strong>logic error</strong> lets the program run but gives a wrong result.</p>
+      </div>
+
+      <h3 id="syntax-error">Syntax errors</h3>
+      <p>Python reads your code before it runs. If the grammar is wrong, it reports the line and stops. Nothing runs.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">syntax_error.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>print("This line is fine")
+print("This quote never closes)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <h3 id="runtime-error">Runtime errors</h3>
+      <p>The grammar is correct, so the program starts. Then an operation fails. Here the second line divides by zero, so the third line never runs.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">runtime_error.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>print("Before the error")
+print(10 / 0)
+print("After the error")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The message is a <span class="term">traceback</span>. Read it from the bottom: the last line names the error (<code>ZeroDivisionError</code>) and the value that caused it. The line above shows where it happened.</p>
+
+      <h3 id="logic-error">Logic errors</h3>
+      <p>The program runs to the end and prints something. It is still wrong. Python cannot help you here, because it does not know what you meant.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">logic_error.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code># Average of 80 and 90: the sum is right, the division is wrong
+average = 80 + 90 / 2
+print("Average:", average)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The program prints <code>125.0</code>. Division happens before addition, so Python computed <code>80 + 45</code>. The fix is <code>(80 + 90) / 2</code>. No error message appears for this bug; you find it by checking the expected answer. Chapter 2 covers the order of operations.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 1.2 The three kinds of error</caption>
+          <thead><tr><th>Kind</th><th>When it appears</th><th>Example</th><th>Does a message appear?</th></tr></thead>
+          <tbody>
+            <tr><td>Syntax</td><td>Before running</td><td class="num">print("Hi)</td><td>Yes, with a line number</td></tr>
+            <tr><td>Runtime</td><td>While running</td><td class="num">10 / 0</td><td>Yes, with a traceback</td></tr>
+            <tr><td>Logic</td><td>After running</td><td class="num">80 + 90 / 2</td><td>No. You must compare with the expected result</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="s1-6">
+      <h2 id="walkthrough"><span class="secnum">1.6</span>Walkthrough: from problem to program</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Do not start by typing code. Understand the problem, plan the steps, write the code, trace it by hand, then test it.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Display a three-line course banner</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Write a program that displays this banner, exactly, with a blank line before it:</p>
+<pre><code>********************
+*  PYTHON 101      *
+*  Fall semester   *
+********************</code></pre>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the problem</span>
+              <p>The output has five lines. Four lines are made of text inside a border. The first line is empty. There is no input and no calculation. This is a display problem.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design the steps</span>
+              <p>Write the plan in plain language before Python:</p>
+              <ol>
+                <li>Print an empty line.</li>
+                <li>Print the top border.</li>
+                <li>Print the two text lines.</li>
+                <li>Print the bottom border.</li>
+              </ol>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Write the code</span>
+              <p>Each plan step becomes one <code>print</code> call. Keep the border the same length in every line, or the box will look broken.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Trace by hand</span>
+              <p>Count the characters. The border has 20 asterisks. Each text line has 20 characters: an asterisk, two spaces, the text, spaces to fill, another asterisk. Match the counts and the box is correct.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Run and test</span>
+              <p>Compare the output with the picture in the problem, character by character. A correct program is not enough: it must be correct for this exact problem.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">banner.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>print()
+print("********************")
+print("*  PYTHON 101      *")
+print("*  Fall semester   *")
+print("********************")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Run the program. Then change the text to your own course name, and fix the spacing so the border stays even.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s1-7">
+      <h2 id="check-points"><span class="secnum">1.7</span>Check points</h2>
+      <p class="lead-in">Answer before you open the solution. A check point is a question, not a test.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 1.1</span><span>Name the five kinds of part in a computer and give the job of the CPU.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The parts are the CPU, memory, storage, input devices and output devices. The CPU executes instructions: it fetches them from memory, decodes them and performs them.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 1.2</span><span>Why is Python called an interpreted language?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Because a program called an interpreter reads the source code and runs it directly, one statement at a time. There is no separate compiling step that produces a machine-code file before the program starts.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 1.3</span><span>Name the kind of error in each case: (a) <code>print("Hello)</code>, (b) <code>print(1/0)</code>, (c) a tax program that computes 5% instead of 7%.</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>(a) Syntax error: the string has no closing quote, so the program never starts. (b) Runtime error: division by zero stops the program while it runs. (c) Logic error: the program runs and prints a result, but the result is wrong.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 1.4</span><span>What does <code>print("2 + 3")</code> display? What does <code>print(2 + 3)</code> display?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>print("2 + 3")</code> displays <code>2 + 3</code>, because the quotes make it text. <code>print(2 + 3)</code> displays <code>5</code>, because the numbers are added first.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 1.5</span><span>A program gives a wrong answer but shows no error message. What kind of error is it, and how do you find it?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It is a logic error. Python cannot detect it, because the code is legal. Find it by computing the expected answer by hand, then tracing the program with small sample values and comparing each intermediate result.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s1-8">
+      <h2 id="exercises"><span class="secnum">1.8</span>Programming exercises</h2>
+      <p class="lead-in">Difficulty: <span class="difficulty"><span class="on">★</span><span>☆☆</span></span> means easy. Try each exercise before you open the solution.</p>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">1.1</span>
+          <h3>Display three messages</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write a program that displays <code>Welcome to Python</code>, <code>Welcome to Computer Science</code> and <code>Programming is fun</code>, each on its own line.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>print("Welcome to Python")
+print("Welcome to Computer Science")
+print("Programming is fun")</code></pre>
+          <p class="why">Three separate <code>print</code> calls give three lines. One call with all three strings would give one line.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">1.2</span>
+          <h3>Display a pattern</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write a program that displays the word <code>PYTHON</code> in large letters, using the same letter in each row, in the style of the pattern below.</p>
+<pre><code>PPPPPP     Y     Y
+P     P     Y   Y
+PPPPPP       Y Y
+P             Y
+P             Y</code></pre>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>print("PPPPPP     Y     Y")
+print("P     P     Y   Y")
+print("PPPPPP       Y Y")
+print("P             Y")
+print("P             Y")</code></pre>
+          <p class="why">The easiest correct solution prints each finished row as text. A harder version uses loops, which you will have after Chapter 5.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">1.3</span>
+          <h3>Compute an expression</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write a program that displays the value of</p>
+        <p style="text-align:center"><code>(9.5 * 4.5 − 2.5 * 3) / (45.5 − 3.5)</code></p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>print((9.5 * 4.5 - 2.5 * 3) / (45.5 - 3.5))</code></pre>
+          <p class="why">The brackets are required. Without them, <code>2.5 * 3</code> and the whole numerator would be grouped differently. The answer is about <code>0.8393</code>.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">1.4</span>
+          <h3>Print a table of squares and cubes</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Display a table for the numbers 1 to 4, with columns for the number, its square and its cube. Use <code>**</code> for powers and <code>\t</code> between the columns.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>print("a\ta**2\ta**3")
+for a in range(1, 5):
+    print(a, a ** 2, a ** 3, sep="\t")</code></pre>
+          <p class="why">This uses a loop from Chapter 5. The simple version writes four print lines by hand: <code>print(1, 1, 1, sep="\t")</code> and so on. Both are correct. The loop version shows the pattern.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary">
+      <h2 id="chapter-summary"><span class="secnum">1.9</span>Chapter summary</h2>
+      <ul>
+        <li>Hardware is the physical computer. Software is the set of programs.</li>
+        <li>A program is a list of instructions that the CPU executes.</li>
+        <li>Python is a high-level, interpreted language. An interpreter runs source code statement by statement.</li>
+        <li><code>print(...)</code> displays values. Text in quotes is a string and is printed as written.</li>
+        <li>Syntax errors stop the program before it starts. Runtime errors stop it while it runs. Logic errors give a wrong result with no message.</li>
+        <li>Solve problems in five steps: understand, design, code, trace, test.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 1</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

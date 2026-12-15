@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9: Objects and Classes — Python, Step by Step</title>
+<meta name="description" content="Define classes, create objects, write methods, and build a small bank account model with a transaction history.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch09">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 9
+    </nav>
+
+    <p class="chapter-kicker">Chapter 9</p>
+    <h1>Objects and Classes</h1>
+    <p class="chapter-lede">A list groups values. A class groups values <em>and</em> the actions that belong to them. This chapter shows how to define a class, create objects from it, and keep each object's data separate.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Define a class with <code>class</code> and create objects from it.</li>
+        <li>Write a constructor with <code>__init__</code> and store data in attributes.</li>
+        <li>Write methods that read and change an object's data.</li>
+        <li>Keep a list of objects and pass one object to a function.</li>
+        <li>Trace one object through a sequence of method calls.</li>
+      </ul>
+    </section>
+
+    <section id="s9-1">
+      <h2 id="classes"><span class="secnum">9.1</span>Defining a class and creating objects</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <strong>class</strong> is a plan. An <strong>object</strong> is one thing built from that plan. Each object has its own copy of the data, called <strong>attributes</strong>.</p>
+      </div>
+
+      <p>Until now, one circle needed three names: <code>radius</code>, <code>area</code> and <code>perimeter</code>. Two circles needed six names, and the functions had to be told which values belonged together. A class keeps the values and the actions in one place.</p>
+
+      <p>Write a class with the keyword <code>class</code>, a name that starts with a capital letter, and an indented body. The method <code>__init__</code> is the <span class="term">constructor</span>. Python calls it automatically when you create an object.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">Circle.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+circle1 = Circle(5.5)
+circle2 = Circle(10)
+
+print("circle1 radius:", circle1.radius)
+print("circle2 radius:", circle2.radius)
+print("Type of circle1:", type(circle1).__name__)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The call <code>Circle(5.5)</code> does three things. It makes a new, empty object. It runs <code>__init__</code> with that object as <code>self</code> and 5.5 as <code>radius</code>. Then it gives the object back, and the name <code>circle1</code> holds it.</p>
+
+      <p><code>self.radius = radius</code> is the important line. The name on the left belongs to the object. The name on the right is the parameter. Without <code>self.</code>, the value would be a local name that disappears when the constructor ends.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 9.1 The words of this chapter</caption>
+          <thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Class</td><td>The plan for objects of one kind</td><td class="num">class Circle:</td></tr>
+            <tr><td>Object</td><td>One thing made from the class</td><td class="num">circle1 = Circle(5.5)</td></tr>
+            <tr><td>Attribute</td><td>Data stored inside an object</td><td class="num">circle1.radius</td></tr>
+            <tr><td>Method</td><td>A function that belongs to a class</td><td class="num">circle1.area()</td></tr>
+            <tr><td>Constructor</td><td>The method that sets up a new object</td><td class="num">__init__</td></tr>
+            <tr><td><code>self</code></td><td>The object that received the call</td><td class="num">self.radius</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <div class="frame">
+          <div class="memgrid">
+            <div><b>circle1</b>Circle object</div>
+            <div><b>radius</b>5.5</div>
+            <div><b>circle2</b>Circle object</div>
+            <div><b>radius</b>10</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 9.1</b> Two objects from one class. Each object has its own <code>radius</code>. Changing one does not touch the other.</figcaption>
+      </figure>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Python already uses objects everywhere. A string is an object of the class <code>str</code>, and <code>"abc".upper()</code> is a method call. This chapter shows how to build your own classes in the same way.</p>
+      </div>
+    </section>
+
+    <section id="s9-2">
+      <h2 id="methods"><span class="secnum">9.2</span>Methods and the self parameter</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A method is a function inside a class. Its first parameter is always <code>self</code>. When you write <code>c.area()</code>, Python passes <code>c</code> as <code>self</code> for you.</p>
+      </div>
+
+      <p>Methods make an object useful. A method can compute a value from the attributes and return it, or it can change the attributes. Both kinds appear in the next example.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">CircleMethods.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import math
+
+class Circle:
+    def __init__(self, radius):
+        self.radius = radius
+
+    def area(self):
+        return self.radius * self.radius * math.pi
+
+    def perimeter(self):
+        return 2 * self.radius * math.pi
+
+    def grow(self, amount):
+        self.radius += amount
+
+c = Circle(2)
+print(f"Area: {c.area():.2f}")
+print(f"Perimeter: {c.perimeter():.2f}")
+
+c.grow(3)
+print("Radius after grow:", c.radius)
+print(f"New area: {c.area():.2f}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>area</code> and <code>perimeter</code> only read the object, so they return a value and leave it unchanged. <code>grow</code> changes <code>self.radius</code> and returns nothing. That difference matters: after <code>c.grow(3)</code>, the next call to <code>c.area()</code> uses the new radius, 5, and gives 78.54.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 9.2 A function and a method</caption>
+          <thead><tr><th></th><th>Function</th><th>Method</th></tr></thead>
+          <tbody>
+            <tr><td>Defined</td><td>At the top level</td><td>Inside a class</td></tr>
+            <tr><td>First parameter</td><td>Any data it needs</td><td><code>self</code>, the object</td></tr>
+            <tr><td>Called as</td><td class="num">area(circle)</td><td class="num">circle.area()</td></tr>
+            <tr><td>Reads data from</td><td>Its arguments</td><td>Its own attributes</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Do not write <code>self</code> in the call. <code>c.area()</code> is correct; <code>c.area(c)</code> passes two objects and raises <code>TypeError</code>. Python adds the object for you.</p>
+      </div>
+
+      <p>Methods can also call other methods of the same object. Inside the class, write <code>self.area()</code>. That keeps the formula in one place, which is the reason classes exist.</p>
+    </section>
+
+    <section id="s9-3">
+      <h2 id="bank-account"><span class="secnum">9.3</span>Case study: a bank account</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>An object should protect its own data. A method that would break a rule returns <code>False</code> and changes nothing, so the object stays valid.</p>
+      </div>
+
+      <p>A bank account has an owner, a balance and a list of transactions. A deposit adds money. A withdrawal takes money, but only when the amount is positive and no larger than the balance. The history records only the calls that succeeded.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">BankAccount.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+        self.history = []
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            return False
+        self.balance += amount
+        self.history.append(("deposit", amount))
+        return True
+
+    def withdraw(self, amount):
+        if amount &lt;= 0 or amount &gt; self.balance:
+            return False
+        self.balance -= amount
+        self.history.append(("withdraw", amount))
+        return True
+
+account = BankAccount("Ana", 100)
+print("Deposit 50:", account.deposit(50))
+print("Deposit -20:", account.deposit(-20))
+print("Withdraw 30:", account.withdraw(30))
+print("Withdraw 500:", account.withdraw(500))
+
+print("Owner:", account.owner)
+print(f"Balance: {account.balance:.2f}")
+print("History:")
+for kind, amount in account.history:
+    print(" ", kind, amount)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The two rejected calls return <code>False</code> and leave the balance alone. The history has two entries, not four. A caller can test the result and show a message, which is better than stopping the program.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 9.3 The four calls, step by step</caption>
+          <thead><tr><th>Call</th><th>Returns</th><th>Balance after</th><th>History length</th></tr></thead>
+          <tbody>
+            <tr><td class="num">deposit(50)</td><td>True</td><td class="num">150.00</td><td>1</td></tr>
+            <tr><td class="num">deposit(-20)</td><td>False</td><td class="num">150.00</td><td>1</td></tr>
+            <tr><td class="num">withdraw(30)</td><td>True</td><td class="num">120.00</td><td>2</td></tr>
+            <tr><td class="num">withdraw(500)</td><td>False</td><td class="num">120.00</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>balance=0</code> is a default parameter, so <code>BankAccount("Ben")</code> starts at zero. The default is evaluated once, at definition time. Never use a list as a default value: every object would share that one list.</p>
+      </div>
+    </section>
+
+    <section id="s9-4">
+      <h2 id="objects-in-collections"><span class="secnum">9.4</span>Objects and lists, objects and functions</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>An object is passed to a function by reference, like a list. The function can change the object's attributes, and the caller sees the change.</p>
+      </div>
+
+      <p>A list of objects is the natural way to hold many records. Each item is a whole object, so a loop can read <code>student.name</code> and <code>student.score</code> without keeping two lists in step.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">Students.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+def add_bonus(student, points):
+    student.score += points
+
+students = [Student("Ana", 88), Student("Ben", 72), Student("Chen", 95)]
+
+for student in students:
+    print(student.name, student.score)
+
+add_bonus(students[1], 10)
+print("After the bonus:", students[1].name, students[1].score)
+
+best = students[0]
+for student in students:
+    if student.score &gt; best.score:
+        best = student
+print("Highest score:", best.name, best.score)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p><code>add_bonus</code> changes the object that <code>students[1]</code> points to. The list still holds the same three objects; one of them now has a new score. This is the same rule you met with lists in Chapter 7.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p><code>best = students[0]</code> copies the reference, not the object. If you then change <code>best.score</code>, you also change the first student. When you need a separate copy, create a new object with the same values.</p>
+      </div>
+
+      <p>Sorting a list of objects needs a key function. Write <code>def score_of(student): return student.score</code>, then call <code>sorted(students, key=score_of)</code>. The key tells Python which value to compare. Without it, Python cannot order two <code>Student</code> objects.</p>
+    </section>
+
+    <section id="s9-5">
+      <h2 id="walkthrough9"><span class="secnum">9.5</span>Walkthrough: trace one object through calls</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>To trace an object, write one row per call. In each row, record every attribute and the returned value. The table shows the object's state, which is the whole point of a class.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>A counter object that remembers its value and its steps</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Build a class <code>Counter</code> with a starting value. <code>add(amount)</code> increases the value, counts one step and returns the new value. <code>reset()</code> sets both back to zero. Trace the object through <code>add(5)</code>, <code>add(7)</code> and <code>reset()</code>.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the state</span>
+              <p>The object needs two attributes: <code>value</code> and <code>steps</code>. The constructor sets both. Every method works on <code>self</code>, so the state survives between calls.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design the calls</span>
+              <p>Start at 10. <code>add(5)</code> must give 15 and one step. <code>add(7)</code> must give 22 and two steps. <code>reset()</code> must give 0 and zero steps, and returns nothing.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace by hand</span>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 9.4 The state of one Counter object</caption>
+                  <thead><tr><th>Call</th><th>self.value</th><th>self.steps</th><th>Returned</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">Counter(10)</td><td class="num">10</td><td class="num">0</td><td>the new object</td></tr>
+                    <tr><td class="num">add(5)</td><td class="num">15</td><td class="num">1</td><td class="num">15</td></tr>
+                    <tr><td class="num">add(7)</td><td class="num">22</td><td class="num">2</td><td class="num">22</td></tr>
+                    <tr><td class="num">reset()</td><td class="num">0</td><td class="num">0</td><td><code>None</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the class</span>
+              <p>Keep the update and the count in <code>add</code>. Put both assignments in <code>reset</code>. Return the new value from <code>add</code>, so a caller can print it.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test the edges</span>
+              <p>Call <code>reset()</code> twice: the second call must leave the object at 0 and 0. Call <code>add(0)</code>: it still counts a step, because a call happened. Decide whether that is the behaviour you want, and write it down.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">Counter.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>class Counter:
+    def __init__(self, start):
+        self.value = start
+        self.steps = 0
+
+    def add(self, amount):
+        self.value += amount
+        self.steps += 1
+        return self.value
+
+    def reset(self):
+        self.value = 0
+        self.steps = 0
+
+counter = Counter(10)
+print("add 5 ->", counter.add(5))
+print("add 7 ->", counter.add(7))
+counter.reset()
+print("after reset:", counter.value, counter.steps)</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Compare the output with Table 9.4. If a row differs, the bug is in the method for that row, not in the whole class.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s9-6">
+      <h2 id="check-points9"><span class="secnum">9.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 9.1</span><span>What is the difference between a class and an object?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A class is the plan: it lists the attributes and methods. An object is one thing built from the plan, with its own values in those attributes. <code>Circle</code> is a class; <code>Circle(5.5)</code> is an object.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 9.2</span><span>What does <code>self</code> refer to inside a method?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It refers to the object that received the call. In <code>circle1.area()</code>, <code>self</code> is <code>circle1</code>. In <code>circle2.area()</code>, it is <code>circle2</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 9.3</span><span>When does <code>__init__</code> run, and what should it return?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>It runs automatically each time an object is created, before the constructor call returns. It must return <code>None</code>; returning any other value raises <code>TypeError</code>.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 9.4</span><span>Two <code>Circle</code> objects exist. If you change the radius of the first, does the second change? Why?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>No. Each object has its own attributes. The class holds the methods, but the data lives in the objects.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 9.5</span><span>Why does <code>withdraw(500)</code> return <code>False</code> instead of raising an error?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>An overdraft is a normal event in a bank program, not a bug. Returning <code>False</code> lets the caller show a message and continue, and it keeps the account in a valid state. Raising an error is better for a broken rule that the program cannot continue past.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s9-7">
+      <h2 id="exercises9"><span class="secnum">9.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">9.1</span>
+          <h3>A Rectangle class</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Write a class <code>Rectangle</code> with a width and a height, and methods <code>area()</code> and <code>perimeter()</code>. Test it with 4 and 6: the area is 24 and the perimeter is 20.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+r = Rectangle(4, 6)
+print("Area:", r.area())
+print("Perimeter:", r.perimeter())</code></pre>
+          <p class="why">The methods read the attributes and return a value. They do not print, so the same class works in a program that needs the numbers for something else.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">9.2</span>
+          <h3>A Student class with grades</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Write a class <code>Student</code> that holds a name and a list of grades. Add <code>average()</code> and <code>letter_grade()</code>. Test with Ana <code>[90, 92, 88]</code> and Ben <code>[72, 65, 80]</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Student:
+    def __init__(self, name, grades):
+        self.name = name
+        self.grades = grades
+
+    def average(self):
+        return sum(self.grades) / len(self.grades)
+
+    def letter_grade(self):
+        avg = self.average()
+        if avg &gt;= 90:
+            return "A"
+        if avg &gt;= 80:
+            return "B"
+        if avg &gt;= 70:
+            return "C"
+        if avg &gt;= 60:
+            return "D"
+        return "F"
+
+for student in (Student("Ana", [90, 92, 88]), Student("Ben", [72, 65, 80])):
+    print(f"{student.name}: average {student.average():.1f}, grade {student.letter_grade()}")</code></pre>
+          <p class="why">Ana gets 90.0 and A; Ben gets 72.3 and C. <code>letter_grade</code> calls <code>self.average()</code>, so the average formula appears once. The tests go from the highest grade down, as in Chapter 3.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">9.3</span>
+          <h3>A Time class</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write a class <code>Time</code> with hours, minutes and seconds. Add <code>add_seconds(n)</code> that keeps the time valid, and <code>__str__</code> that returns <code>HH:MM:SS</code>. Test 23:50:30 plus 900 seconds, then plus one day.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Time:
+    def __init__(self, hour=0, minute=0, second=0):
+        self.hour = hour
+        self.minute = minute
+        self.second = second
+
+    def total_seconds(self):
+        return self.hour * 3600 + self.minute * 60 + self.second
+
+    def add_seconds(self, seconds):
+        total = self.total_seconds() + seconds
+        self.hour = total // 3600 % 24
+        self.minute = total // 60 % 60
+        self.second = total % 60
+
+    def __str__(self):
+        return f"{self.hour:02d}:{self.minute:02d}:{self.second:02d}"
+
+t = Time(23, 50, 30)
+print(t)
+t.add_seconds(900)
+print(t)
+t.add_seconds(86400)
+print(t)</code></pre>
+          <p class="why">Convert to seconds, add, then convert back with <code>//</code> and <code>%</code>. The <code>% 24</code> wraps past midnight, so 23:50:30 plus 15 minutes is 00:05:30. Adding 86400 seconds, one full day, gives the same time again. <code>__str__</code> is called by <code>print</code>.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">9.4</span>
+          <h3>Transfer between accounts</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Extend <code>BankAccount</code> with <code>transfer(other, amount)</code> and a one-line <code>summary()</code>. A transfer must fail as a whole when the money is not there. Test Ana with 100 and Ben with 20.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+        self.history = []
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            return False
+        self.balance += amount
+        self.history.append(("deposit", amount))
+        return True
+
+    def withdraw(self, amount):
+        if amount &lt;= 0 or amount &gt; self.balance:
+            return False
+        self.balance -= amount
+        self.history.append(("withdraw", amount))
+        return True
+
+    def transfer(self, other, amount):
+        if self.withdraw(amount):
+            other.deposit(amount)
+            return True
+        return False
+
+    def summary(self):
+        return f"{self.owner}: balance {self.balance:.2f}, {len(self.history)} transaction(s)"
+
+ana = BankAccount("Ana", 100)
+ben = BankAccount("Ben", 20)
+
+print("Transfer 40:", ana.transfer(ben, 40))
+print("Transfer 500:", ana.transfer(ben, 500))
+print(ana.summary())
+print(ben.summary())</code></pre>
+          <p class="why">The transfer calls <code>withdraw</code> first. If that fails, nothing else happens, so the two balances always agree. The second transfer fails and leaves both accounts unchanged. Each successful transfer adds one entry to each history.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary9">
+      <h2 id="chapter-summary9"><span class="secnum">9.8</span>Chapter summary</h2>
+      <ul>
+        <li>A class is a plan; an object is one thing made from it, with its own attributes.</li>
+        <li><code>__init__</code> runs when an object is created and sets up its attributes.</li>
+        <li>A method is a function inside a class. Its first parameter is <code>self</code>, the object that received the call.</li>
+        <li>Objects are passed by reference. A function can change an object's attributes, and the caller sees the change.</li>
+        <li>Keep each object valid: check the input in the method and return <code>False</code> for a call that must not happen.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 9</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

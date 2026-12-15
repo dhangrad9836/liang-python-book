@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 20: AVL Trees — Python, Step by Step</title>
+<meta name="description" content="Why balanced search trees matter, the four AVL rotations, insertion with rebalancing, and the height and search cost of an AVL tree.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch20">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 20
+    </nav>
+
+    <p class="chapter-kicker">Chapter 20</p>
+    <h1>AVL Trees</h1>
+    <p class="chapter-lede">A binary search tree is fast only while it stays short. Insert sorted keys and it becomes a chain, and every search walks the whole chain. An AVL tree fixes this with one rule and four rotations.</p>
+
+    <div class="meta-row">
+      <span><strong>5</strong> sections</span>
+      <span><strong>5</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>4</strong> exercises</span>
+      <span>about <strong>60</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Explain why an unbalanced search tree is slow, and define the balance factor.</li>
+        <li>Name the four rotation cases and apply the right rotation to each.</li>
+        <li>Insert a key into an AVL tree and restore the balance on the way back up.</li>
+        <li>Compare the height of an AVL tree with the height of a plain search tree.</li>
+        <li>Trace a sequence of insertions, including each rotation.</li>
+      </ul>
+    </section>
+
+    <section id="s20-1">
+      <h2 id="why-balance"><span class="secnum">20.1</span>Why balance matters</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>An <strong>AVL tree</strong> is a binary search tree in which every node has a balance factor of −1, 0 or 1. The balance factor is the height of the left subtree minus the height of the right subtree.</p>
+      </div>
+
+      <p>A binary search tree keeps smaller keys on the left and larger keys on the right. Each comparison throws away one subtree, so a search costs about the height of the tree. When the tree is short, that is fast. When the tree is a chain, it is as slow as a list.</p>
+
+      <p>Insert the keys 10, 20, 30, 40, 50, 60 and 70 in order. Each new key is larger than the last, so each one goes to the right. The result is a chain of seven nodes with height 6. Insert the same keys in the order 40, 20, 60, 10, 30, 50, 70 and the height is 2.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node soft">10<small>root</small></div>
+            <div class="arrow">→</div>
+            <div class="node soft">20</div>
+            <div class="arrow">→</div>
+            <div class="node soft">30</div>
+            <div class="arrow">→</div>
+            <div class="node soft">40 … 70</div>
+          </div>
+          <div class="flow" style="margin-top:16px">
+            <div class="node">20<small>left child</small></div>
+            <div class="arrow">←</div>
+            <div class="node alt">40<small>root</small></div>
+            <div class="arrow">→</div>
+            <div class="node">60<small>right child</small></div>
+          </div>
+        </div>
+        <figcaption><b>Figure 20.1</b> The same seven keys. Sorted insertion gives a chain of height 6. A balanced insertion order gives height 2.</figcaption>
+      </figure>
+
+      <p>The balance factor of a node is <code>height(left) - height(right)</code>. A leaf has balance factor 0. A node with one child on the left has balance factor 1. The AVL rule says that no node may have a balance factor of 2 or −2, or anything larger in size.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">skewed_vs_balanced.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    else:
+        root.right = insert(root.right, key)
+    return root
+
+def build(keys):
+    root = None
+    for key in keys:
+        root = insert(root, key)
+    return root
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+skewed = build([10, 20, 30, 40, 50, 60, 70])
+balanced = build([40, 20, 60, 10, 30, 50, 70])
+
+print("Skewed height:  ", height(skewed))
+print("Balanced height:", height(balanced))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Both trees hold the same seven keys. The chain needs up to seven comparisons to find 70. The balanced tree needs three. The keys did not change; only the shape did.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 20.1 Height of a plain search tree and an AVL tree for n keys</caption>
+          <thead><tr><th>Keys</th><th>Plain tree, sorted insertion</th><th>AVL tree</th></tr></thead>
+          <tbody>
+            <tr><td class="num">7</td><td class="num">6</td><td class="num">2</td></tr>
+            <tr><td class="num">15</td><td class="num">14</td><td class="num">3</td></tr>
+            <tr><td class="num">31</td><td class="num">30</td><td class="num">4</td></tr>
+            <tr><td class="num">63</td><td class="num">62</td><td class="num">5</td></tr>
+            <tr><td class="num">1023</td><td class="num">1022</td><td class="num">9</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Height is counted in edges here, so a single node has height 0 and an empty tree has height −1. Some books count nodes instead. The balance rule is the same either way.</p>
+      </div>
+    </section>
+
+    <section id="s20-2">
+      <h2 id="rotations"><span class="secnum">20.2</span>The four rotations</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A rotation moves one node up and one node down, and keeps the inorder order. Four cases cover every imbalance: left-left, right-right, left-right and right-left.</p>
+      </div>
+
+      <p>A rotation changes the shape of a subtree without changing the order of the keys. That is the whole trick: the search rule still holds, but the height falls.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 20.2 The four rotation cases</caption>
+          <thead><tr><th>Case</th><th>Shape of the imbalance</th><th>Rotation</th><th>New subtree root</th></tr></thead>
+          <tbody>
+            <tr><td>LL</td><td>Left child, then left grandchild</td><td>Rotate right once</td><td>the left child</td></tr>
+            <tr><td>RR</td><td>Right child, then right grandchild</td><td>Rotate left once</td><td>the right child</td></tr>
+            <tr><td>LR</td><td>Left child, then right grandchild</td><td>Rotate left on the child, then right on the node</td><td>the grandchild</td></tr>
+            <tr><td>RL</td><td>Right child, then left grandchild</td><td>Rotate right on the child, then left on the node</td><td>the grandchild</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <div class="frame">
+          <div class="flow">
+            <div class="node alt">30<small>balance +2</small></div>
+            <div class="arrow">→</div>
+            <div class="node">20</div>
+            <div class="arrow">→</div>
+            <div class="node">10</div>
+          </div>
+          <div class="flow" style="margin-top:14px">
+            <div class="node">10</div>
+            <div class="arrow">←</div>
+            <div class="node alt">20<small>new root</small></div>
+            <div class="arrow">→</div>
+            <div class="node">30</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 20.2</b> A left-left case. Rotating right around 30 makes 20 the root. The inorder order stays 10, 20, 30.</figcaption>
+      </figure>
+
+      <p>The code for a right rotation is short. Save the left child, move its right subtree to the old root, then put the old root under the child. Update the heights of the two nodes that changed, bottom first.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">rotations.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.key] + inorder(node.right)
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    return y
+
+# Left-left case: 30 -> 20 -> 10
+root = Node(30)
+root.left = Node(20)
+root.left.left = Node(10)
+print("Before:", inorder(root), "height", height(root))
+root = rotate_right(root)
+print("After right rotation:", inorder(root), "height", height(root))
+
+# Right-right case: 10 -> 20 -> 30
+root = Node(10)
+root.right = Node(20)
+root.right.right = Node(30)
+print("Before:", inorder(root), "height", height(root))
+root = rotate_left(root)
+print("After left rotation:", inorder(root), "height", height(root))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The inorder output is the same before and after each rotation. That is the test that a rotation is correct: the keys must stay in order. Only the height changes, from 2 to 1.</p>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Update the heights after the links change, and update the lower node first. If you update the old root before the new root, the new root keeps a stale height and the next balance test is wrong.</p>
+      </div>
+    </section>
+
+    <section id="s20-3">
+      <h2 id="insertion"><span class="secnum">20.3</span>Insertion with rebalancing</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Insert like a normal search tree, then on the way back up update the height and check the balance. Rotate at the first node that breaks the rule.</p>
+      </div>
+
+      <p>The recursive insert returns the new root of the subtree. After the recursive call, the node updates its height and computes its balance factor. Four tests pick the case. Each test looks at the key that was just inserted, which tells you which grandchild grew.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">AVLTree.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key, log=None):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key, log)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key, log)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+
+    if b &gt; 1 and key &lt; node.left.key:
+        if log is not None: log.append((key, node.key, "LL"))
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        if log is not None: log.append((key, node.key, "RR"))
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        if log is not None: log.append((key, node.key, "LR"))
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        if log is not None: log.append((key, node.key, "RL"))
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.key] + inorder(node.right)
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+log = []
+root = None
+for key in [30, 20, 10, 25, 28, 27]:
+    root = insert(root, key, log)
+    print(f"insert {key:&gt;2}: inorder {inorder(root)}, height {height(root)}")
+
+print("Rotations:")
+for key, node_key, case in log:
+    print(f"  key {key} at node {node_key}: case {case}")
+
+print("Final root:", root.key)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The first rotation comes after 10 is inserted. Node 30 has balance factor 2, and 10 is in the left subtree of the left child: case LL. The second comes after 28: node 30 is unbalanced, and 28 is in the right subtree of the left child: case LR. The third comes after 27: node 20 is unbalanced, and 27 is in the left subtree of the right child: case RL.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 20.3 Trace of inserting 30, 20, 10, 25, 28, 27</caption>
+          <thead><tr><th>Key</th><th>Unbalanced node</th><th>Case</th><th>Rotation</th><th>Root after</th><th>Height</th></tr></thead>
+          <tbody>
+            <tr><td class="num">30</td><td>none</td><td>—</td><td>none</td><td class="num">30</td><td class="num">0</td></tr>
+            <tr><td class="num">20</td><td>none</td><td>—</td><td>none</td><td class="num">30</td><td class="num">1</td></tr>
+            <tr><td class="num">10</td><td class="num">30</td><td>LL</td><td>right</td><td class="num">20</td><td class="num">1</td></tr>
+            <tr><td class="num">25</td><td>none</td><td>—</td><td>none</td><td class="num">20</td><td class="num">2</td></tr>
+            <tr><td class="num">28</td><td class="num">30</td><td>LR</td><td>left, then right</td><td class="num">20</td><td class="num">2</td></tr>
+            <tr><td class="num">27</td><td class="num">20</td><td>RL</td><td>right, then left</td><td class="num">25</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>After the last insertion the tree is 25 at the root, with 20 on the left and 28 on the right. The inorder output is 10, 20, 25, 27, 28, 30, which is sorted. The height is 2, the smallest possible for six keys.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Only one rotation is needed per insertion, but the recursive calls still walk back to the root. That is why insertion costs O(log n) time: the tree is short, so the path is short.</p>
+      </div>
+    </section>
+
+    <section id="s20-4">
+      <h2 id="height-cost"><span class="secnum">20.4</span>Search cost and height</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>The height of an AVL tree with n nodes is at most about 1.44 log₂(n + 2). For a thousand keys that is about 15 levels, not 999.</p>
+      </div>
+
+      <p>Balance does not make the tree perfect. A perfect tree with 15 keys has height 3, and an AVL tree may also have height 3. The guarantee is that the height stays logarithmic, whatever order the keys arrive in.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">search_cost.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+    if b &gt; 1 and key &lt; node.left.key:
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def build_avl(keys):
+    root = None
+    for key in keys:
+        root = insert(root, key)
+    return root
+
+def plain_insert(root, key):
+    if root is None:
+        return Node(key)
+    if key &lt; root.key:
+        root.left = plain_insert(root.left, key)
+    else:
+        root.right = plain_insert(root.right, key)
+    return root
+
+def plain_build(keys):
+    root = None
+    for key in keys:
+        root = plain_insert(root, key)
+    return root
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+def search_count(root, key):
+    count = 0
+    node = root
+    while node is not None:
+        count += 1
+        if key == node.key:
+            return count
+        node = node.left if key &lt; node.key else node.right
+    return count
+
+keys = list(range(1, 16))
+plain = plain_build(keys)
+avl = build_avl(keys)
+
+print("Plain BST height:", height(plain))
+print("AVL height:      ", height(avl))
+print("Plain comparisons for 15:", search_count(plain, 15))
+print("AVL comparisons for 15:  ", search_count(avl, 15))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Fifteen sorted keys make a plain tree of height 14. The AVL tree has height 3. Searching for the largest key costs 15 comparisons in the plain tree and 4 in the AVL tree. The AVL tree paid for this with a few rotations during insertion.</p>
+
+      <div class="callout bytheway">
+        <span class="label">By the way</span>
+        <p>AVL trees were invented in 1962 by Georgy Adelson-Velsky and Evgenii Landis. They were the first self-balancing search trees. Red-black trees came later and need fewer rotations, which is why many standard libraries use them.</p>
+      </div>
+    </section>
+
+    <section id="s20-5">
+      <h2 id="walkthrough20"><span class="secnum">20.5</span>Walkthrough: insert a sequence and rebalance</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Trace the tree after every insertion. When a node reaches a balance factor of 2 or −2, name the case before you rotate.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>Insert 10, 20, 30, 40, 50, 60 into an empty AVL tree</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> Insert the six keys in order and show every rotation. At the end, give the root, the height and the inorder output.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Insert the first two keys</span>
+              <p>10 becomes the root. 20 is larger, so it becomes the right child. Node 10 has balance factor −1, which is allowed.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Insert 30 and rotate</span>
+              <p>30 goes to the right of 20. Now 10 has balance factor −2: right child, then right grandchild. That is case RR. Rotate left around 10. Node 20 becomes the root, with 10 on the left and 30 on the right. Height 1.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Insert 40</span>
+              <p>40 goes to the right of 30. The balance factors are 0 at 30, −1 at 20 and −1 at 10. No rotation. Height 2.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Insert 50 and rotate</span>
+              <p>50 goes to the right of 40. Node 30 now has balance factor −2, and 50 is in the right subtree of its right child: case RR. Rotate left around 30. The subtree becomes 40 with children 30 and 50. The root is still 20, and the height stays 2.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Insert 60 and rotate</span>
+              <p>60 goes to the right of 50. Node 20 now has balance factor −2, and 60 is in the right subtree of its right child: case RR again. Rotate left around 20. Node 40 becomes the root, with 20 on the left and 50 on the right. Height 2. The inorder output is 10, 20, 30, 40, 50, 60.</p>
+            </li>
+          </ol>
+
+          <div class="trace-wrap">
+            <table class="trace-table">
+              <caption>Table 20.4 Trace of the six insertions</caption>
+              <thead><tr><th>Key</th><th>Unbalanced node</th><th>Case</th><th>Rotation</th><th>Root</th><th>Height</th></tr></thead>
+              <tbody>
+                <tr><td class="num">10</td><td>none</td><td>—</td><td>none</td><td class="num">10</td><td class="num">0</td></tr>
+                <tr><td class="num">20</td><td>none</td><td>—</td><td>none</td><td class="num">10</td><td class="num">1</td></tr>
+                <tr><td class="num">30</td><td class="num">10</td><td>RR</td><td>left</td><td class="num">20</td><td class="num">1</td></tr>
+                <tr><td class="num">40</td><td>none</td><td>—</td><td>none</td><td class="num">20</td><td class="num">2</td></tr>
+                <tr><td class="num">50</td><td class="num">30</td><td>RR</td><td>left</td><td class="num">20</td><td class="num">2</td></tr>
+                <tr><td class="num">60</td><td class="num">20</td><td>RR</td><td>left</td><td class="num">40</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">walkthrough.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key, log):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key, log)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key, log)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+    if b &gt; 1 and key &lt; node.left.key:
+        log.append((key, node.key, "LL"))
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        log.append((key, node.key, "RR"))
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        log.append((key, node.key, "LR"))
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        log.append((key, node.key, "RL"))
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.key] + inorder(node.right)
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+log = []
+root = None
+for key in [10, 20, 30, 40, 50, 60]:
+    root = insert(root, key, log)
+    print(f"insert {key:&gt;2}: root {root.key}, height {height(root)}")
+
+print("Rotations:", log)
+print("Inorder:", inorder(root))</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">The rotation log shows three RR cases, at nodes 10, 30 and 20. A sorted sequence always produces RR cases, because every new key is larger than the last.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s20-6">
+      <h2 id="check-points20"><span class="secnum">20.6</span>Check points</h2>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 20.1</span><span>What is the balance factor of a leaf, and what is the balance factor of a node with one left child and no right child?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>A leaf has balance factor 0, because both subtrees are empty. A node with one left child has balance factor 1, because the left height is 0 and the right height is −1.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 20.2</span><span>Which two cases need two rotations, and in what order?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The left-right case and the right-left case. For LR, rotate left on the left child, then rotate right on the node. For RL, rotate right on the right child, then rotate left on the node.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 20.3</span><span>Is every AVL tree a binary search tree? Is every binary search tree an AVL tree?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Every AVL tree is a binary search tree, because it keeps the search order and adds a balance rule. Not every binary search tree is an AVL tree: a chain is a valid search tree but breaks the balance rule.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 20.4</span><span>Why can an AVL tree with 1000 keys not have height 999?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The balance rule limits the height to about 1.44 log₂(n + 2). For 1000 keys that is about 15 levels. A height of 999 would mean a chain, and a chain has nodes with balance factor 2 or more.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 20.5</span><span>The tree is 20 with left child 10 and right child 28, and 28 has children 25 and 30. Insert 27. Which node is unbalanced, and which case is it?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>27 goes to the right of 25. Node 20 has balance factor −2, and the new key is in the left subtree of its right child 28. That is the right-left case, so rotate right on 28, then left on 20. The new root of the subtree is 25.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s20-7">
+      <h2 id="exercises20"><span class="secnum">20.7</span>Programming exercises</h2>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">20.1</span>
+          <h3>Print the balance factor of every node</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Build an AVL tree from <code>[30, 20, 10, 25, 28, 27]</code>. Print each key with its balance factor and height, in inorder. Every balance factor must be −1, 0 or 1.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+    if b &gt; 1 and key &lt; node.left.key:
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def show(node):
+    if node is None:
+        return
+    show(node.left)
+    print(f"key {node.key:&gt;2}: balance {balance_factor(node):&gt;2}, height {node.height}")
+    show(node.right)
+
+root = None
+for key in [30, 20, 10, 25, 28, 27]:
+    root = insert(root, key)
+
+show(root)</code></pre>
+          <p class="why">The output is in inorder, so the keys appear in sorted order. Node 20 has balance factor 1 because its left subtree holds 10 and its right subtree holds 28. Every other node is balanced at 0.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">20.2</span>
+          <h3>Count the rotations for a sorted sequence</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Insert the keys 1 to 10 in order into an AVL tree. Count the rotations and print the final height and inorder output. How many rotations does a sorted sequence of ten keys need?</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key, log):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key, log)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key, log)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+    if b &gt; 1 and key &lt; node.left.key:
+        log.append((key, node.key, "LL"))
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        log.append((key, node.key, "RR"))
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        log.append((key, node.key, "LR"))
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        log.append((key, node.key, "RL"))
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.key] + inorder(node.right)
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+log = []
+root = None
+for key in range(1, 11):
+    root = insert(root, key, log)
+
+print("Rotations:", len(log))
+print("Height:", height(root))
+print("Inorder:", inorder(root))</code></pre>
+          <p class="why">Ten sorted keys need six rotations. The height is 3, which is the smallest possible for ten keys. Every rotation is an RR case, because each new key is the largest so far.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">20.3</span>
+          <h3>Check whether a tree is an AVL tree</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span class="on">★</span></span>
+        </div>
+        <p>Write <code>is_avl(node)</code> that returns <code>True</code> when every node obeys the balance rule. Test it on an AVL tree, a skewed plain tree and a balanced plain tree. Compute heights recursively, so the function also works on nodes that do not store a height.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    if key &lt; root.key:
+        root.left = insert(root.left, key)
+    else:
+        root.right = insert(root.right, key)
+    return root
+
+def build(keys):
+    root = None
+    for key in keys:
+        root = insert(root, key)
+    return root
+
+def tree_height(node):
+    if node is None:
+        return -1
+    return 1 + max(tree_height(node.left), tree_height(node.right))
+
+def balance_of(node):
+    return tree_height(node.left) - tree_height(node.right)
+
+def is_avl(node):
+    if node is None:
+        return True
+    if abs(balance_of(node)) &gt; 1:
+        return False
+    return is_avl(node.left) and is_avl(node.right)
+
+balanced = Node(20)
+balanced.left = Node(10)
+balanced.right = Node(30)
+balanced.right.left = Node(25)
+balanced.right.right = Node(40)
+
+print("AVL tree:          ", is_avl(balanced))
+print("Skewed plain tree: ", is_avl(build([1, 2, 3, 4, 5])))
+print("Balanced plain tree:", is_avl(build([40, 20, 60, 10, 30, 50, 70])))</code></pre>
+          <p class="why">The function checks the rule at the current node, then asks the same question of both children. The hand-built tree passes. The skewed tree fails at its root, where the balance factor is −4. The balanced plain tree also passes, because the rule does not require a perfect tree.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">20.4</span>
+          <h3>Build an AVL tree from a sorted list</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>☆</span></span>
+        </div>
+        <p>Insert the keys 1 to 31 in order. Print the height, the root and the inorder output. Check that the inorder output is sorted and that the height is 4.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+        self.height = 0
+
+def h(node):
+    return node.height if node else -1
+
+def update(node):
+    node.height = 1 + max(h(node.left), h(node.right))
+
+def balance_factor(node):
+    return h(node.left) - h(node.right) if node else 0
+
+def rotate_right(y):
+    x = y.left
+    middle = x.right
+    x.right = y
+    y.left = middle
+    update(y)
+    update(x)
+    return x
+
+def rotate_left(x):
+    y = x.right
+    middle = y.left
+    y.left = x
+    x.right = middle
+    update(x)
+    update(y)
+    return y
+
+def insert(node, key):
+    if node is None:
+        return Node(key)
+    if key &lt; node.key:
+        node.left = insert(node.left, key)
+    elif key &gt; node.key:
+        node.right = insert(node.right, key)
+    else:
+        return node
+
+    update(node)
+    b = balance_factor(node)
+    if b &gt; 1 and key &lt; node.left.key:
+        return rotate_right(node)
+    if b &lt; -1 and key &gt; node.right.key:
+        return rotate_left(node)
+    if b &gt; 1 and key &gt; node.left.key:
+        node.left = rotate_left(node.left)
+        return rotate_right(node)
+    if b &lt; -1 and key &lt; node.right.key:
+        node.right = rotate_right(node.right)
+        return rotate_left(node)
+    return node
+
+def inorder(node):
+    if node is None:
+        return []
+    return inorder(node.left) + [node.key] + inorder(node.right)
+
+def height(node):
+    if node is None:
+        return -1
+    return 1 + max(height(node.left), height(node.right))
+
+root = None
+for key in range(1, 32):
+    root = insert(root, key)
+
+values = inorder(root)
+print("Height:", height(root))
+print("Root:", root.key)
+print("Sorted:", values == sorted(values))
+print("Inorder:", values)</code></pre>
+          <p class="why">Thirty-one sorted keys give height 4, because 31 is 2⁵ − 1 and a perfect tree of height 4 holds 31 nodes. The root is 16, the middle key. The AVL tree found a near-perfect shape without being told the list was sorted.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary20">
+      <h2 id="chapter-summary20"><span class="secnum">20.8</span>Chapter summary</h2>
+      <ul>
+        <li>An AVL tree is a binary search tree where every balance factor is −1, 0 or 1.</li>
+        <li>The balance factor is the height of the left subtree minus the height of the right subtree.</li>
+        <li>Four cases need a rotation: LL and RR need one, LR and RL need two.</li>
+        <li>Insert like a normal search tree, then update heights and rebalance on the way back up.</li>
+        <li>Balance keeps the height near 1.44 log₂(n + 2), so search, insert and delete stay O(log n).</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 20</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>

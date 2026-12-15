@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2: Elementary Programming — Python, Step by Step</title>
+<meta name="description" content="Variables, assignment, input, arithmetic operators, loan payments, the current time, and a walkthrough from problem to program.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e3a57'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='16' fill='%23fbfaf6' text-anchor='middle'%3EPy%3C/text%3E%3C/svg%3E">
+</head>
+<body class="chapter-page" data-chapter="ch02">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="wordmark" href="index.html"><span class="mark">Py</span> Python, Step by Step</a>
+    <select class="chapter-select" data-chapter-select aria-label="Go to chapter"></select>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Sections</button>
+    <nav class="topnav" data-topnav aria-label="Site"></nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div data-sidebar-toc></div>
+    <div class="side-progress">
+      <p>Course progress</p>
+      <div class="bar"><span data-progress-bar></span></div>
+      <p class="small" style="margin:8px 0 0"><span class="strong" data-progress-count>0 of 23</span> chapters</p>
+    </div>
+  </aside>
+
+  <main id="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Contents</a><span>/</span>Chapter 2
+    </nav>
+
+    <p class="chapter-kicker">Chapter 2</p>
+    <h1>Elementary Programming</h1>
+    <p class="chapter-lede">A program stores values in variables, reads input, computes with operators and prints the result. This chapter teaches these four actions, then uses them to compute a loan payment and read the clock.</p>
+
+    <div class="meta-row">
+      <span><strong>7</strong> sections</span>
+      <span><strong>8</strong> live examples</span>
+      <span><strong>5</strong> check points</span>
+      <span><strong>5</strong> exercises</span>
+      <span>about <strong>55</strong> minutes</span>
+    </div>
+
+    <section class="objectives">
+      <h2>What you will learn</h2>
+      <ul>
+        <li>Name variables correctly and assign values to them.</li>
+        <li>Read numbers and text from the user with <code>input</code>.</li>
+        <li>Use <code>+ - * / // % **</code> with the correct order of operations.</li>
+        <li>Write programs that compute a loan payment and convert seconds to a clock time.</li>
+        <li>Trace the values of variables through a program, step by step.</li>
+      </ul>
+    </section>
+
+    <section id="s2-1">
+      <h2 id="simple-program"><span class="secnum">2.1</span>Writing a simple program</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>A <strong>variable</strong> is a name for a value in memory. An <strong>assignment</strong> puts a value into a variable. Read <code>area = radius * radius * 3.14159</code> as “compute the right side, then store the result under the name <code>area</code>”.</p>
+      </div>
+
+      <p>Problem: a circle has radius 5.5. Compute and display its area and its perimeter.</p>
+
+      <p>You know the formulas: area = π r², perimeter = 2 π r. In Python, <code>r * r</code> is the square of <code>r</code>. The number 3.14159 is close enough to π for most work.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">ComputeArea.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code># Compute the area and the perimeter of a circle
+radius = 5.5
+area = radius * radius * 3.14159
+perimeter = 2 * radius * 3.14159
+
+print("The area of the circle is", area)
+print("The perimeter is", perimeter)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Notice three things. First, no value is typed inside <code>print</code>: the program prints the <em>content</em> of the names. Second, <code>radius</code> is used twice but written once, so a change to <code>radius</code> changes both results. Third, the output has many decimal places, because Python prints the full value of a float.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p>Python has a more exact value of π in the <code>math</code> module. Write <code>import math</code> at the top, then use <code>math.pi</code>. The result is 95.03317777109125 instead of 95.0330975.</p>
+      </div>
+
+      <p>To control the number of decimals, use a formatted string (an <span class="term">f-string</span>):</p>
+      <div class="example">
+        <div class="example-bar">
+          <span class="title">Formatting output</span>
+          <span class="actions"><button data-copy type="button">Copy</button></span>
+        </div>
+<pre><code>radius = 5.5
+area = radius * radius * 3.14159
+
+print(f"The area is {area:.2f}")   # two decimal places
+print(f"Radius {radius} and area {area:.1f}")</code></pre>
+      </div>
+      <p>Inside the braces, <code>:.2f</code> means “fixed point, two digits after the point”. This book uses f-strings whenever the output must look tidy.</p>
+    </section>
+
+    <section id="s2-2">
+      <h2 id="variables"><span class="secnum">2.2</span>Identifiers, variables and assignment</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Choose names that describe the value. Python does not check your names for meaning, but a reader does.</p>
+      </div>
+
+      <p>An <span class="term">identifier</span> is a name you give to a variable, function or other object. The rules are short:</p>
+      <ul>
+        <li>Use letters, digits and the underscore <code>_</code>.</li>
+        <li>Do not start with a digit: <code>2radius</code> is illegal, <code>radius2</code> is legal.</li>
+        <li>Do not use a Python keyword such as <code>class</code>, <code>if</code>, <code>for</code> or <code>import</code>.</li>
+        <li>Python is case sensitive: <code>radius</code>, <code>Radius</code> and <code>RADIUS</code> are three different names.</li>
+      </ul>
+
+      <p>The convention in this book is <span class="term">snake_case</span> for variables: lower-case words joined by underscores, such as <code>monthly_rate</code> and <code>total_payment</code>. Constants, such as <code>MAX_SIZE</code>, use capitals.</p>
+
+      <p>An assignment always works in the same order: compute the right side using the current values, then store the result on the left. A variable can be reassigned as often as you like.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">swap.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>x = 1
+y = 2
+print("Before:", x, y)
+
+# Swap the two values with a third variable
+temp = x
+x = y
+y = temp
+print("After: ", x, y)
+
+# The same swap in one line
+x, y = y, x
+print("Again: ", x, y)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Why is <code>temp</code> needed? Because <code>x = y</code> overwrites the old value of <code>x</code>. After that line, the old 1 is gone. A third name keeps it alive until it is copied into <code>y</code>.</p>
+
+      <figure>
+        <div class="frame">
+          <div class="memgrid">
+            <div><b>x</b>1</div>
+            <div><b>y</b>2</div>
+            <div><b>temp</b>1</div>
+            <div><b>x = y</b>2</div>
+            <div><b>y = temp</b>1</div>
+          </div>
+        </div>
+        <figcaption><b>Figure 2.1</b> A variable is a box with a name. Assignment replaces what is in the box. Each box holds one value at a time.</figcaption>
+      </figure>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p>Using a name before it has a value is an error: <code>print(total)</code> before <code>total</code> is assigned gives <code>NameError</code>. Assign first, then use.</p>
+      </div>
+    </section>
+
+    <section id="s2-3">
+      <h2 id="input"><span class="secnum">2.3</span>Reading input from the console</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p><code>input(prompt)</code> always returns a <strong>string</strong>. Convert it before you do arithmetic: <code>int(...)</code> for whole numbers, <code>float(...)</code> or <code>eval(...)</code> for decimals.</p>
+      </div>
+
+      <p>A program that always uses 5.5 is not useful. To read a number typed by the user, ask for it with <code>input</code>, then convert the text to a number.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">ComputeAreaWithInput.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>radius = eval(input("Enter the radius: "))
+area = radius * radius * 3.14159
+print(f"The area is {area:.2f}")</code></pre>
+        <div class="stdin">
+          <label for="stdin-ch2-1">Input — one value per line</label>
+          <input id="stdin-ch2-1" type="text" value="5.5" data-default="5.5">
+        </div>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>Try other values in the Input box: <code>10</code>, <code>1</code>, <code>0.5</code>. Then try <code>abc</code> to see a runtime error. The program is correct, but the input is not a number, and <code>eval</code> cannot convert it.</p>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 2.1 Ways to convert input text into a number</caption>
+          <thead><tr><th>Call</th><th>Input <code>"25"</code></th><th>Input <code>"25.5"</code></th><th>Use it when</th></tr></thead>
+          <tbody>
+            <tr><td class="num">input(...)</td><td>"25"</td><td>"25.5"</td><td>You want text: a name or a word</td></tr>
+            <tr><td class="num">int(input(...))</td><td>25</td><td>error</td><td>You want a whole number</td></tr>
+            <tr><td class="num">float(input(...))</td><td>25.0</td><td>25.5</td><td>You want a decimal number</td></tr>
+            <tr><td class="num">eval(input(...))</td><td>25</td><td>25.5</td><td>You want either kind</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout caution">
+        <span class="label">Caution</span>
+        <p><code>eval</code> runs the text as Python code. That is convenient in a textbook and dangerous on the web: a user could type an expression that reads files. In real programs, use <code>int</code> or <code>float</code>, and check the input before you use it. Chapter 3 shows how to check.</p>
+      </div>
+    </section>
+
+    <section id="s2-4">
+      <h2 id="operators"><span class="secnum">2.4</span>Arithmetic operators and precedence</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Python evaluates <code>**</code> first, then <code>* / // %</code> from left to right, then <code>+ -</code>. Brackets override this order. Use brackets when a reader would have to stop and think.</p>
+      </div>
+
+      <div class="trace-wrap">
+        <table>
+          <caption>Table 2.2 The arithmetic operators</caption>
+          <thead><tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td class="num">+</td><td>Addition</td><td class="num">5 + 2</td><td class="num">7</td></tr>
+            <tr><td class="num">-</td><td>Subtraction</td><td class="num">5 - 2</td><td class="num">3</td></tr>
+            <tr><td class="num">*</td><td>Multiplication</td><td class="num">5 * 2</td><td class="num">10</td></tr>
+            <tr><td class="num">/</td><td>True division</td><td class="num">5 / 2</td><td class="num">2.5</td></tr>
+            <tr><td class="num">//</td><td>Floor division</td><td class="num">5 // 2</td><td class="num">2</td></tr>
+            <tr><td class="num">%</td><td>Remainder</td><td class="num">5 % 2</td><td class="num">1</td></tr>
+            <tr><td class="num">**</td><td>Power</td><td class="num">5 ** 2</td><td class="num">25</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><code>/</code> always gives a float, even when the division is exact: <code>6 / 2</code> is <code>3.0</code>. <code>//</code> throws away the fraction and gives a whole number. <code>%</code> gives what is left over, which is how you get the last digit of a number.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">operators.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>print("7 / 2  =", 7 / 2)
+print("7 // 2 =", 7 // 2)
+print("7 % 2  =", 7 % 2)
+print("2 ** 10 =", 2 ** 10)
+print("1 + 2 * 3 =", 1 + 2 * 3)
+print("(1 + 2) * 3 =", (1 + 2) * 3)
+print("2 ** 3 ** 2 =", 2 ** 3 ** 2)
+
+# A three-digit number: get each digit with // and %
+number = 932
+print("hundreds:", number // 100)
+print("tens:    ", number // 10 % 10)
+print("ones:    ", number % 10)
+print("sum:     ", number // 100 + number // 10 % 10 + number % 10)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The line <code>2 ** 3 ** 2</code> gives 512, not 64. Power groups from the right: <code>3 ** 2</code> is 9, then <code>2 ** 9</code> is 512. Brackets remove all doubt.</p>
+
+      <h3 id="shorthand">Augmented assignment</h3>
+      <p><code>total = total + 5</code> appears so often that Python has a short form: <code>total += 5</code>. The same works for <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code> and <code>%=</code>. It is one statement, not two, and it is how you build a running total in a loop.</p>
+
+      <h3 id="float-warning">Floating-point numbers are not exact</h3>
+      <p>A float is stored in binary, and most decimals have no exact binary form. The error is tiny but visible when you compare values.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">float_limits.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+print(round(0.1 + 0.2, 2) == 0.3)
+print(1e16 + 1)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The sum prints <code>0.30000000000000004</code>. Never test two floats for exact equality after arithmetic. Round first, or check that the difference is very small. Also note <code>1e16 + 1</code>: a float keeps about 16 significant digits, so the 1 is lost.</p>
+    </section>
+
+    <section id="s2-5">
+      <h2 id="loan"><span class="secnum">2.5</span>Case study: computing loan payments</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Turn a formula into code one step at a time. Name every intermediate value, so the code reads like the formula.</p>
+      </div>
+
+      <p>A loan of <em>P</em> dollars at an annual interest rate <em>R</em> percent, paid back over <em>N</em> years, has a fixed monthly payment. The formula is:</p>
+      <p style="text-align:center"><code>payment = P × r / (1 − (1 + r)⁻ⁿ)</code></p>
+      <p>where <code>r = R / 1200</code> is the monthly rate and <code>n = N × 12</code> is the number of payments. Divide the annual rate by 100 for a fraction, then by 12 for one month.</p>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">ComputeLoan.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>loan = 60000          # dollars
+annual_rate = 4.5     # percent
+years = 5
+
+monthly_rate = annual_rate / 1200
+payments = years * 12
+payment = loan * monthly_rate / (1 - (1 + monthly_rate) ** -payments)
+
+print(f"Monthly payment: ${payment:.2f}")
+print(f"Total payment:   ${payment * payments:.2f}")
+print(f"Total interest:  ${payment * payments - loan:.2f}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The program prints a monthly payment of <code>$1118.58</code>, a total of <code>$67114.87</code>, and <code>$7114.87</code> of interest. Check the total: 60 payments of about 1118.58 is about 67,115. Interest is the total minus the loan.</p>
+
+      <p>Try a change in the code: 30 years at 4.5 percent. The monthly payment falls and the total interest rises. That trade is the reason loans are quoted in two numbers, not one.</p>
+
+      <div class="callout note">
+        <span class="label">Note</span>
+        <p><code>1 - (1 + monthly_rate) ** -payments</code> uses a negative power. <code>x ** -n</code> means <code>1 / x ** n</code>. If you write the formula with a positive power, you must divide by it: <code>1 - 1 / (1 + r) ** n</code>. Both are correct; pick one and test it.</p>
+      </div>
+    </section>
+
+    <section id="s2-6">
+      <h2 id="time"><span class="secnum">2.6</span>Case study: displaying the current time</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Many conversions are chains: seconds to minutes, minutes to hours. Each step uses <code>//</code> to drop the part you have already counted, and <code>%</code> to keep the remainder.</p>
+      </div>
+
+      <p>Python can tell you how many seconds have passed since 1 January 1970 (a moment called the <span class="term">epoch</span>). With that one number you can compute the time of day:</p>
+      <ul>
+        <li>hours since the epoch: <code>total_seconds // 3600</code>, then <code>% 24</code> to wrap at midnight;</li>
+        <li>minutes: <code>total_seconds // 60 % 60</code>;</li>
+        <li>seconds: <code>total_seconds % 60</code>.</li>
+      </ul>
+
+      <div class="example" data-runnable>
+        <div class="example-bar">
+          <span class="title">ShowCurrentTime.py</span>
+          <span class="tag">Live example</span>
+          <span class="actions">
+            <button class="run" type="button">▶ Run</button>
+            <button class="reset" type="button">Reset</button>
+            <button data-copy type="button">Copy</button>
+          </span>
+        </div>
+<pre><code>import time
+
+epoch = 1700000000      # a fixed moment, so this output is stable
+# On your computer, use: epoch = time.time()
+
+total_seconds = int(epoch)
+total_minutes = total_seconds // 60
+total_hours = total_seconds // 3600
+
+hour = total_hours % 24
+minute = total_minutes % 60
+second = total_seconds % 60
+
+print(f"GMT time is {hour}:{minute:02d}:{second:02d}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+          <pre></pre>
+        </div>
+      </div>
+
+      <p>The time is <code>22:13:20</code> GMT. Change <code>epoch</code> to <code>0</code> and you get <code>0:00:00</code>. Change it to <code>86399</code> and you get <code>23:59:59</code>, the last second of a day. Those two tests check the edges of the conversion, which is where errors hide.</p>
+
+      <div class="callout bytheway">
+        <span class="label">By the way</span>
+        <p>Real programs use <code>datetime.now()</code> instead of this arithmetic, and time zones are harder than they look. The goal here is the arithmetic: break a total into parts with <code>//</code> and <code>%</code>.</p>
+      </div>
+    </section>
+
+    <section id="s2-7">
+      <h2 id="walkthrough2"><span class="secnum">2.7</span>Walkthrough: speed in miles per hour</h2>
+
+      <div class="callout keypoint">
+        <span class="label">Key point</span>
+        <p>Write the units next to every value. Most wrong answers in this kind of problem come from mixing units, not from Python.</p>
+      </div>
+
+      <div class="walkthrough">
+        <div class="walkthrough-head">
+          <span class="wt-label">Walkthrough</span>
+          <h3>A runner covers 14 kilometres in 45 minutes and 30 seconds</h3>
+        </div>
+        <div class="walkthrough-body">
+          <p><strong>Problem.</strong> What is the average speed in miles per hour? One kilometre is 0.621371 miles.</p>
+
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Step 1 · Understand the problem</span>
+              <p>The speed is a distance divided by a time. The distance is in kilometres and the time is in minutes and seconds. The answer must be in miles and hours. So there are three jobs, not one: convert the distance, convert the time, then divide.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 2 · Design the steps</span>
+              <ol>
+                <li>Convert 14 km to miles.</li>
+                <li>Convert 45 minutes and 30 seconds to hours.</li>
+                <li>Divide the miles by the hours.</li>
+                <li>Print the result, rounded to two decimals.</li>
+              </ol>
+            </li>
+            <li>
+              <span class="step-title">Step 3 · Trace with numbers</span>
+              <p>Work the values out by hand before you write the code. If you cannot get a number on paper, code will not help.</p>
+              <div class="trace-wrap">
+                <table class="trace-table">
+                  <caption>Table 2.3 A trace of the design</caption>
+                  <thead><tr><th>Step</th><th>Expression</th><th>Value</th><th>Unit</th></tr></thead>
+                  <tbody>
+                    <tr><td>1</td><td class="num">14 * 0.621371</td><td class="num">8.6992</td><td>miles</td></tr>
+                    <tr><td>2</td><td class="num">45 * 60 + 30</td><td class="num">2730</td><td>seconds</td></tr>
+                    <tr><td>3</td><td class="num">2730 / 3600</td><td class="num">0.75833</td><td>hours</td></tr>
+                    <tr><td>4</td><td class="num">8.6992 / 0.75833</td><td class="num">11.47</td><td>mph</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+            <li>
+              <span class="step-title">Step 4 · Write the code</span>
+              <p>Use one name per value and give each name its unit.</p>
+            </li>
+            <li>
+              <span class="step-title">Step 5 · Test and check reason</span>
+              <p>Run it, then check that the answer is reasonable. 14 km in 45 minutes is about 18.7 km/h, and a kilometre is shorter than a mile, so the number in miles per hour must be lower than 18.7. It is 11.47. Correct.</p>
+            </li>
+          </ol>
+
+          <div class="example" data-runnable>
+            <div class="example-bar">
+              <span class="title">speed.py — solution</span>
+              <span class="tag">Live example</span>
+              <span class="actions">
+                <button class="run" type="button">▶ Run</button>
+                <button class="reset" type="button">Reset</button>
+                <button data-copy type="button">Copy</button>
+              </span>
+            </div>
+<pre><code>kilometres = 14
+minutes = 45
+seconds = 30
+
+miles = kilometres * 0.621371
+hours = (minutes * 60 + seconds) / 3600
+speed = miles / hours
+
+print(f"Average speed: {speed:.2f} miles per hour")</code></pre>
+            <div class="output">
+              <div class="output-head"><span class="dot"></span>Output<span class="timing"></span></div>
+              <pre></pre>
+            </div>
+          </div>
+
+          <p class="small muted">Test it with 16 km in 1 hour: the answer must be 9.94 mph, because 16 × 0.621371 = 9.94.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="s2-8">
+      <h2 id="check-points2"><span class="secnum">2.8</span>Check points</h2>
+      <p class="lead-in">Answer before you open the solution.</p>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 2.1</span><span>Which of these are legal identifiers: <code>radius</code>, <code>2radius</code>, <code>my_score</code>, <code>class</code>, <code>_value</code>?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>radius</code>, <code>my_score</code> and <code>_value</code> are legal. <code>2radius</code> starts with a digit. <code>class</code> is a keyword.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 2.2</span><span>What does <code>print(7 // 2, 7 % 2, 7 / 2)</code> display?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>3 1 3.5</code>. Floor division drops the fraction, the remainder is 1, and true division keeps it.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 2.3</span><span>After <code>a = 5</code>, <code>b = a</code>, <code>a = 3</code>, what is <code>b</code>? Why?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p><code>b</code> is 5. The second line copied the value, not the name. A later assignment to <code>a</code> replaces the value in <code>a</code> and leaves <code>b</code> unchanged.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 2.4</span><span>What is the difference between <code>input("Enter x: ")</code> and <code>eval(input("Enter x: "))</code> when the user types 5?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>The first returns the string <code>"5"</code>. The second returns the number <code>5</code>, so you can do arithmetic with it. Use <code>int</code> or <code>float</code> instead of <code>eval</code> when you know the type.</p>
+        </div></details>
+      </div>
+
+      <div class="checkpoint">
+        <div class="checkpoint-head"><span class="cp-label">Check Point 2.5</span><span>Why is <code>print(0.1 + 0.2 == 0.3)</code> false?</span></div>
+        <details><summary>Show answer</summary><div class="answer">
+          <p>Floats are stored in binary, and 0.1 and 0.2 have no exact binary form. Their stored sum is slightly larger than 0.3, so the comparison fails. Compare rounded values, or check that the difference is under a small limit.</p>
+        </div></details>
+      </div>
+    </section>
+
+    <section id="s2-9">
+      <h2 id="exercises2"><span class="secnum">2.9</span>Programming exercises</h2>
+      <p class="lead-in">Try each problem first. The solution explains the choice, not only the code.</p>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">2.1</span>
+          <h3>Convert Celsius to Fahrenheit</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Read a temperature in degrees Celsius and display it in Fahrenheit. The formula is <code>F = C × 9 / 5 + 32</code>. Test it with 43, which must give 109.4.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>celsius = eval(input("Enter a temperature in Celsius: "))
+fahrenheit = celsius * 9 / 5 + 32
+print(f"{celsius} C is {fahrenheit:.1f} F")</code></pre>
+          <p class="why">Multiplication and division run left to right before the addition, so no brackets are needed. Check the freezing point: 0 C must give 32.0 F.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">2.2</span>
+          <h3>Volume of a cylinder</h3>
+          <span class="difficulty"><span class="on">★</span><span>★</span><span>☆</span></span>
+        </div>
+        <p>A cylinder has radius 5.5 and length 12. The area of the base is π r² and the volume is the area times the length. Display the area and the volume with two decimals. Use <code>math.pi</code>.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>import math
+
+radius = 5.5
+length = 12
+area = radius * radius * math.pi
+volume = area * length
+
+print(f"Area:   {area:.2f}")
+print(f"Volume: {volume:.2f}")</code></pre>
+          <p class="why">Compute the area first and reuse it. That is both shorter and safer than writing the formula twice. The volume is 1140.40.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">2.3</span>
+          <h3>Sum the digits in a three-digit number</h3>
+          <span class="difficulty"><span class="on">★</span><span class="on">★</span><span>★</span></span>
+        </div>
+        <p>Read a whole number between 0 and 999. Display each digit and the sum of the digits. For 932 the sum is 14.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>number = int(input("Enter a number between 0 and 999: "))
+
+hundreds = number // 100
+tens = number // 10 % 10
+ones = number % 10
+
+print("The digits are", hundreds, tens, ones)
+print("The sum is", hundreds + tens + ones)</code></pre>
+          <p class="why"><code>number // 100</code> removes the last two digits. <code>number // 10</code> removes the last digit, and <code>% 10</code> then keeps the new last digit. Test 7: the digits are 0, 0, 7 and the sum is 7, which is correct for a three-digit field.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">2.4</span>
+          <h3>Convert pounds to kilograms</h3>
+          <span class="difficulty"><span class="on">★</span><span>☆☆</span></span>
+        </div>
+        <p>Read a weight in pounds and display it in kilograms. One kilogram is 2.2046 pounds. Test with 55.5, which must give about 25.17.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>pounds = eval(input("Enter a weight in pounds: "))
+kilograms = pounds / 2.2046
+print(f"{pounds} pounds is {kilograms:.2f} kilograms")</code></pre>
+          <p class="why">Divide, do not multiply. A pound is lighter than a kilogram, so the number in kilograms must be smaller than the number in pounds.</p>
+        </details>
+      </div>
+
+      <div class="exercise">
+        <div class="exercise-head">
+          <span class="num">2.5</span>
+          <h3>Average of three numbers</h3>
+          <span class="difficulty"><span class="on">★</span><span>★</span><span>☆</span></span>
+        </div>
+        <p>Read three numbers and display their average with two decimals. Then run it with 10, 20 and 30 and check that the answer is 20.00.</p>
+        <details>
+          <summary>Show solution</summary>
+<pre><code>a = eval(input("Enter the first number: "))
+b = eval(input("Enter the second number: "))
+c = eval(input("Enter the third number: "))
+
+average = (a + b + c) / 3
+print(f"The average is {average:.2f}")</code></pre>
+          <p class="why">The brackets around the sum are essential. Without them, only <code>c</code> would be divided by 3, and the answer would be wrong with no error message.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="summary2">
+      <h2 id="chapter-summary2"><span class="secnum">2.10</span>Chapter summary</h2>
+      <ul>
+        <li>A variable is a name for a value. Assignment computes the right side, then stores it on the left.</li>
+        <li>Identifiers use letters, digits and underscores, cannot start with a digit, and are case sensitive.</li>
+        <li><code>input()</code> returns a string. Convert it with <code>int</code>, <code>float</code> or <code>eval</code>.</li>
+        <li>Python evaluates <code>**</code>, then <code>* / // %</code>, then <code>+ -</code>. Brackets override the order.</li>
+        <li>Floats are approximate. Format with f-strings, and never compare two computed floats for exact equality.</li>
+        <li>Convert units one step at a time, name each value, and check the answer for reasonableness.</li>
+      </ul>
+    </section>
+
+    <div class="chapter-footer">
+      <div class="complete-bar">
+        <div class="status"><strong>Chapter 2</strong><span data-complete-status>Finished the walkthrough and the exercises? Mark this chapter.</span></div>
+        <button class="btn primary" type="button" data-complete-btn aria-pressed="false">Mark chapter complete</button>
+      </div>
+      <nav class="pager" data-pager aria-label="Chapter navigation"></nav>
+    </div>
+  </main>
+</div>
+
+<script src="assets/js/book.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/runner.js"></script>
+</body>
+</html>
