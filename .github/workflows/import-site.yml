@@ -1,0 +1,32 @@
+name: Import site files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'import/ready'
+
+permissions:
+  contents: write
+
+jobs:
+  import-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack site files
+        run: |
+          set -euo pipefail
+          cat import/chunk-*.b64 | tr -d '\n' | base64 -d > /tmp/site.tar.xz
+          echo "759820c7e0d84fd670a09a42497565c54623cabc8996a03755a3b4111b9d1205  /tmp/site.tar.xz" | sha256sum -c -
+          rm -rf import
+          tar -xJf /tmp/site.tar.xz -C .
+          rm -f .github/workflows/import-site.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add the 23-chapter Python textbook site"
+          git push
